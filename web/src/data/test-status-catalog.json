@@ -3321,6 +3321,20 @@
       ]
     },
     {
+      "id": "suite-web-scripts-test-local-maryland-support-py",
+      "label": "web/scripts/test-local-maryland-support.py",
+      "category": "User interface and integrations",
+      "source": "web/scripts/test-local-maryland-support.py",
+      "kind": "external",
+      "cwd": ".",
+      "cases": [
+        {
+          "id": "suite",
+          "label": "test-local-maryland-support.py"
+        }
+      ]
+    },
+    {
       "id": "suite-web-scripts-test-local-mcp-mjs",
       "label": "web/scripts/test-local-mcp.mjs",
       "category": "User interface and integrations",
@@ -3793,6 +3807,20 @@
         {
           "id": "suite",
           "label": "test-local-organization-quality.py"
+        }
+      ]
+    },
+    {
+      "id": "suite-web-scripts-test-local-organization-record-cards-py",
+      "label": "web/scripts/test-local-organization-record-cards.py",
+      "category": "Organizations and membership",
+      "source": "web/scripts/test-local-organization-record-cards.py",
+      "kind": "external",
+      "cwd": ".",
+      "cases": [
+        {
+          "id": "suite",
+          "label": "test-local-organization-record-cards.py"
         }
       ]
     },
@@ -4959,6 +4987,20 @@
       ]
     },
     {
+      "id": "suite-web-src-features-ecosystem-marylandHigherEducation-test-ts",
+      "label": "web/src/features/ecosystem/marylandHigherEducation.test.ts",
+      "category": "Ecosystem and data",
+      "source": "web/src/features/ecosystem/marylandHigherEducation.test.ts",
+      "kind": "vitest",
+      "cwd": "web",
+      "cases": [
+        {
+          "id": "suite",
+          "label": "marylandHigherEducation.test.ts"
+        }
+      ]
+    },
+    {
       "id": "suite-web-src-features-ecosystem-node-search-groups-test-ts",
       "label": "web/src/features/ecosystem/node-search-groups.test.ts",
       "category": "Ecosystem and data",
@@ -5515,6 +5557,20 @@
         {
           "id": "suite",
           "label": "OrganizationFundingChart.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "suite-web-src-ui-components-OrganizationRecordCard-test-tsx",
+      "label": "web/src/ui/components/OrganizationRecordCard.test.tsx",
+      "category": "Organizations and membership",
+      "source": "web/src/ui/components/OrganizationRecordCard.test.tsx",
+      "kind": "vitest",
+      "cwd": "web",
+      "cases": [
+        {
+          "id": "suite",
+          "label": "OrganizationRecordCard.test.tsx"
         }
       ]
     },
