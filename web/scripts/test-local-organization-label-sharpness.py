@@ -107,7 +107,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Fit all connections',exact=True).click();frames()
     page.get_by_label('Title placement',exact=True).select_option('floating');frames()
     root=panel.locator('.organization-ecomap-labels button[data-node-id="title-state"]')
-    expect(root.locator('.organization-ecomap-label-amount')).to_have_text('↓5B')
+    expect(root.locator('.organization-ecomap-label-amount')).to_have_text('Cash ↓5B')
     geometry=root.evaluate("""e=>{const n=e.querySelector('.organization-ecomap-label-name'),a=e.querySelector('.organization-ecomap-label-amount');return {below:a.getBoundingClientRect().top>=n.getBoundingClientRect().bottom,name:getComputedStyle(n).color,amount:getComputedStyle(a).color}}""")
     assert geometry['below'] and geometry['name']!=geometry['amount'],geometry
     for theme in ['light','dark']:
@@ -117,9 +117,9 @@ with sync_playwright() as p:
     page.get_by_label('Title placement',exact=True).select_option('surface');frames()
     for _ in range(5):page.get_by_role('button',name='Zoom in on organization map',exact=True).click();frames()
     if mode=='3d':
-     page.wait_for_function('paintedTitles.some(row=>row.text==="↓5B"&&row.color==="#ffd166")')
+     page.wait_for_function('paintedTitles.some(row=>row.text==="Cash ↓5B"&&row.color==="#ffd166")')
      assert int(canvas.get_attribute('data-sphere-titles'))>0
-    else:expect(root.locator('.organization-ecomap-label-amount')).to_have_text('↓5B')
+    else:expect(root.locator('.organization-ecomap-label-amount')).to_have_text('Cash ↓5B')
     if mode=='3d':assert panel.locator('.organization-ecomap-labels button:visible').count()==0
     for theme in ['light','dark']:
      page.evaluate('(theme)=>document.documentElement.dataset.theme=theme',theme);frames()
@@ -129,7 +129,7 @@ with sync_playwright() as p:
   page.get_by_label('Color by',exact=True).select_option('volume')
   page.evaluate('window.paintedTitles=[]')
   page.get_by_label('Fiscal year',exact=True).select_option('2024')
-  page.wait_for_function('paintedTitles.some(row=>row.text==="↓2.5B"&&row.color==="#ffd166")')
+  page.wait_for_function('paintedTitles.some(row=>row.text==="Cash ↓2.5B"&&row.color==="#ffd166")')
   expect(page.get_by_label('Node amounts',exact=True)).to_have_value('show')
   expect(page.get_by_label('Color by',exact=True)).to_have_value('volume')
   page.get_by_role('button',name='Fullscreen',exact=True).click()

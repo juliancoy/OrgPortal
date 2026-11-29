@@ -3,6 +3,7 @@ import {useEffect,useMemo,useRef} from 'react'
 import type {MapNode,MapPage} from '../../features/ecosystem/organizationMap'
 import {OrganizationAnnualStatements} from './OrganizationAnnualStatements'
 import {OrganizationTransactionBubbles} from './OrganizationTransactionBubbles'
+import {MarylandFundingTotals} from './MarylandFundingTotals'
 
 const dollars=(amount:number|null|undefined)=>typeof amount==='number'&&Number.isFinite(amount)?new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(amount):'Unavailable'
 
@@ -28,6 +29,7 @@ export function OrganizationMapInspector({data,node,hovered,onClear,onPin,onMini
    <h3>{node.name}</h3>
    <p>{node.category.replaceAll('-',' ')}{node.type?` · ${node.type}`:''}</p>
    <p className="muted">{data.fy&&/^\d{4}$/.test(data.fy)?`FY${data.fy}`:data.fy==='unassigned'?'Year unavailable':'All years'}</p>
+   <MarylandFundingTotals organizationId={node.id} fy={data.fy} compact/>
    {node.relationshipCash&&<section aria-label="Payments with selected organization">
     <h4>Payments with {anchorName}</h4>
     <dl className="organization-map-inspector-totals">

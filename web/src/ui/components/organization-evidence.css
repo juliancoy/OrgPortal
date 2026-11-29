@@ -9,8 +9,8 @@
 .organization-evidence-actions { display:flex; gap:.75rem; flex-wrap:wrap; margin:1rem 0; }
 .organization-evidence-records { margin-top:1.5rem; }
 .organization-evidence-records select { max-width:100%; }
-.organization-evidence-list { padding-left:1.5rem; }
-.organization-evidence-list li { padding:.75rem 0; border-bottom:1px solid var(--border); overflow-wrap:anywhere; }
+.organization-evidence-list { list-style:none; padding:0; display:grid; gap:16px; }
+.organization-evidence-list > li { min-width:0; }
 .organization-evidence-list p { margin:.5rem 0; }
 @media(max-width:600px) { .organization-evidence { padding:.85rem; } .organization-evidence-members li { align-items:flex-start; flex-direction:column; gap:.5rem; } }
 .organization-evidence-selection { scroll-margin-top:6rem; outline-offset:.5rem; }

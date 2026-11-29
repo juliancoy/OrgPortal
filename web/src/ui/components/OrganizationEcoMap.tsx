@@ -9,6 +9,7 @@ import {defaultOrganizationMapView,organizationNodePath,rememberMapView,visitedM
 import './organization-ecomap.css'
 import {useOrganizationGrouping} from './OrganizationGrouping'
 import {useOrganizationYear} from '../../features/ecosystem/organizationYear'
+import {supportYears} from '../../features/ecosystem/marylandHigherEducation'
 // Cache only complete, snapshot-consistent neighborhoods, with a short lifetime and memory bound.
 const neighborhoods=new Map<string,{data:MapPage;at:number}>()
 function cacheNeighborhood(handle:string,data:MapPage){
@@ -40,7 +41,7 @@ export function OrganizationEcoMap({organization}:{organization:{id:string;name:
  // Keep the renderer and display preferences alive while another year loads.
  // The previous map and its bubbles retain their own year until replaced.
  const data=result?.data||null
- const years=[...new Set([2025,...(result?.data.fiscalYears||[]),...(/^\d{4}$/.test(fy)?[Number(fy)]:[])])].sort((a,b)=>b-a)
+ const years=[...new Set([2025,...supportYears(organization.id,grouping.group?.members),...(result?.data.fiscalYears||[]),...(/^\d{4}$/.test(fy)?[Number(fy)]:[])])].sort((a,b)=>b-a)
  const updating=Boolean(data&&(result?.slug!==organization.slug||result?.key!==cacheKey||result?.fy!==fy))
  const partial=Boolean(data&&data.nextOffset!==null)
  const anchor=data?.organizations.find(node=>node.id===data.anchor)

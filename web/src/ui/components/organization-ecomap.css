@@ -94,13 +94,6 @@
 .organization-transaction-bubbles h4 { margin:18px 0 4px; }
 .organization-transaction-bubbles ol { list-style:none; padding:0; margin:0; display:grid; gap:20px; }
 .organization-transaction-bubbles li { min-width:0; }
-.organization-transaction-bubble { width:min(100%,var(--transaction-width)); box-sizing:border-box; margin:auto; border:1px solid #85c5b5; border-radius:50%; background:color-mix(in srgb,#289c7a 18%,var(--panel)); padding:28px 20px; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; font-size:.75rem; line-height:1.4; }
-.organization-transaction-bubble[data-direction="disbursed"] { background:color-mix(in srgb,#c58030 18%,var(--panel)); border-color:#d6a566; }
-.organization-transaction-bubble[data-direction="internal"] { background:var(--panel); border-style:dashed; }
-.organization-transaction-bubble strong { font-size:.95rem; font-variant-numeric:tabular-nums; }
-.organization-transaction-evidence { margin:8px 0 0; text-align:center; font-size:.75rem; }
-.organization-transaction-evidence details { margin:6px 0; text-align:left; }
-.organization-transaction-evidence a { display:inline-block; padding:6px; }
 .organization-transaction-pagination { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:16px 0; }
 .organization-map-inspector-restore { align-self:flex-start; min-width:36px; padding:10px 6px; }
 .organization-map-inspector-restore span { writing-mode:vertical-rl; }

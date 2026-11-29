@@ -21,23 +21,23 @@ test('surface text is centered and outlined without a label box',()=>{
 test('surface titles require readable screen pixels, even with adaptive low resolution',()=>{
  const name='MD Department of Health'
  for(const curved of [false,true]){
-  assert.equal(sphereTitleReadable(name,16,curved),false)
+  assert.equal(sphereTitleReadable(name,16,curved),curved)
   assert.equal(sphereTitleReadable(name,160,curved),true)
   assert.equal(sphereTitleReadable(name,80,curved,1),true)
   assert.equal(sphereTitleReadable(name,80,curved,.4),curved)
-  assert.equal(sphereTitleReadable(name,16,curved,3),false,'high DPI cannot rescue subpixel CSS text')
+  assert.equal(sphereTitleReadable(name,7,curved,3),false,'high DPI cannot rescue subpixel CSS text')
   assert.equal(sphereTitleReadable('UMD',32,curved),true)
   assert.equal(sphereTitleReadable('',100,curved),false)
  }
 })
-test('curved titles stay visible at half the projected radius without changing flat labels',()=>{
+test('curved titles stay visible at twice the previous distance without changing flat labels',()=>{
  const name='MD Department of Health'
  assert.equal(sphereTitleReadable(name,40,true),true)
  assert.equal(sphereTitleReadable(name,40,false),false)
- assert.equal(sphereTitleReadable(name,20,true),false,'still cull unreadably small text')
- assert.equal(sphereTitleReadable(name,40,true,.4),false,'respect actual render resolution')
- assert.equal(sphereTitleReadable('UMD',8,true),true)
- assert.equal(sphereTitleReadable('UMD',7,true),false)
+ assert.equal(sphereTitleReadable(name,20,true),true,'retain titles at half their previous projected radius')
+ assert.equal(sphereTitleReadable(name,20,true,.4),false,'respect actual render resolution')
+ assert.equal(sphereTitleReadable('UMD',4,true),true)
+ assert.equal(sphereTitleReadable('UMD',3,true),false)
 })
 test('received labels abbreviate money without confusing missing, zero or signed adjustments',()=>{
  for(const [amount,label] of [[5e9,'5B'],[1.25e6,'1.3M'],[12500,'12.5K'],[999950,'1M'],[1e12,'1T'],[0,'0'],[-2500,'-2.5K'],[null,'—'],[undefined,'—'],[NaN,'—']])assert.equal(shortReceivedAmount(amount),label)
@@ -47,8 +47,8 @@ test('received subtitle paints below the name in a distinct color',()=>{
  paintSphereTitle(context,'State of MD',100,50,180,90,'5B')
  assert.deepEqual(rows.map(r=>r.text),['State of MD','5B'])
  assert(rows[1].y>rows[0].y);assert.equal(rows[0].color,'#fff');assert.equal(rows[1].color,receivedAmountColor)
- assert.equal(sphereTitleReadable('UMD',10,true,1),true)
- assert.equal(sphereTitleReadable('UMD',10,true,1,'5B'),false,'subtitle participates in the available surface space')
+ assert.equal(sphereTitleReadable('UMD',5,true,1),true)
+ assert.equal(sphereTitleReadable('UMD',5,true,1,'5B'),false,'subtitle participates in the available surface space')
 })
 
 test('cash labels distinguish payers, recipients, reciprocal transfers, signed adjustments and unavailable amounts',()=>{

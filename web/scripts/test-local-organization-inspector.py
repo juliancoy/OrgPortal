@@ -22,7 +22,7 @@ with sync_playwright() as p:
   if q.get('sort')==['amount-desc'] and node['id']!=nodes[2]['id'] and q.get('fy')!=['2024']:
    assert q.get('version')==[meta['version']]
    total=21
-   records=[{'id':f'transaction-{i}','source':nodes[0]['id'],'target':nodes[1]['id'],'sourceLabel':'State of Maryland','targetLabel':'Housing and Community Development','kind':'transfer','amount':1000000-i*10000,'currency':'USD','date':'2025-06-15','financialFactType':'reported_award' if i==1 else 'disbursement','sourceUrl':'https://example.gov/transaction/'+str(i),'sourceSystem':'synthetic_ledger'} for i in range(offset,min(total,offset+20))]
+   records=[{'id':f'transaction-{i}','source':nodes[0]['id'],'target':nodes[1]['id'],'sourceLabel':'State of Maryland','targetLabel':'Housing and Community Development','kind':'transfer','amount':1000000-i*10000,'currency':'USD','date':'2025-06-15','financialFactType':'reported_award' if i==1 else 'disbursement','sourceUrl':'https://example.gov/transaction/'+str(i),'sourceSystem':'maryland_comptroller','sourceDataset':'bpw' if i==1 else 'mdview','description':'Laboratory equipment and installation' if i==0 else 'Approval of a community research facility grant' if i==1 else 'Operating services'} for i in range(offset,min(total,offset+20))]
    next_offset=offset+20 if offset+20<total else None
   r.fulfill(json={**meta,'fy':q.get('fy',['2025'])[0],'organization':{**node,'recordCount':0},'parents':[],'children':[],'groups':[],'records':records,'total':total,'offset':offset,'nextOffset':next_offset})
  context.route('**/api/ecosystem/organization-evidence?*',evidence);context.route('**/api/ecosystem/organization-group?*',evidence)
@@ -67,23 +67,28 @@ with sync_playwright() as p:
   expect(bubbles.first).to_have_attribute('data-record-id','transaction-0')
   expect(bubbles.first).to_contain_text('USD 1,000,000.00')
   expect(bubbles.first).to_have_attribute('data-direction','received')
-  expect(transactions.get_by_text('Award / approval · not a payment',exact=True)).to_be_visible()
-  expect(transactions.get_by_role('link',name='Source evidence ↗').first).to_have_attribute('href','https://example.gov/transaction/0')
+  expect(transactions.get_by_text('BPW approval',exact=True)).to_be_visible()
+  expect(transactions.get_by_text('Not a payment',exact=True)).to_be_visible()
+  expect(transactions.get_by_text('Laboratory equipment and installation',exact=True)).to_be_visible()
+  expect(transactions.locator('.organization-record-card').nth(1)).to_have_attribute('data-payment','false')
+  expect(transactions.get_by_role('link',name='View original source ↗').first).to_have_attribute('href','https://example.gov/transaction/0')
   transactions.get_by_role('button',name='Next records',exact=True).click()
   expect(transactions.get_by_text('21–21 of 21 records',exact=True)).to_be_visible()
   expect(transactions.get_by_role('button',name='Next records',exact=True)).to_be_disabled()
   transactions.get_by_role('button',name='Previous',exact=True).click()
   expect(transactions.get_by_text('1–20 of 21 records',exact=True)).to_be_visible()
-  inspector.evaluate('(e)=>e.scrollTop=210')
+  transactions.locator('.organization-record-card').first.scroll_into_view_if_needed()
   for theme in ['dark','light']:
    page.evaluate('(theme)=>document.documentElement.dataset.theme=theme',theme)
    panel.screenshot(path=str(out/f'transactions-{mode}-{theme}.png'))
+   transactions.locator('.organization-record-card').first.screenshot(path=str(out/f'card-{mode}-{theme}.png'))
+   transactions.locator('.organization-record-card').nth(1).screenshot(path=str(out/f'approval-{mode}-{theme}.png'))
   if mode=='3d':
    panel.get_by_label('Title placement',exact=True).select_option('surface');ready()
    panel.screenshot(path=str(out/'transactions-3d-on-spheres.png'))
    panel.get_by_label('Title placement',exact=True).select_option('floating');ready()
   page.set_viewport_size({'width':390,'height':1000});ready()
-  inspector.evaluate('(e)=>e.scrollTop=340')
+  transactions.locator('.organization-record-card').first.scroll_into_view_if_needed()
   panel.screenshot(path=str(out/f'transactions-{mode}-mobile.png'))
   assert inspector.locator('.organization-transaction-bubbles').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
   page.set_viewport_size({'width':1400,'height':1100});ready()

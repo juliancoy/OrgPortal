@@ -10,11 +10,12 @@ export function sphereTitleLines(title,columns=18,maxLines=5){
  if(lines.length>maxLines){lines.length=maxLines;lines[maxLines-1]=Array.from(lines[maxLines-1]).slice(0,columns-1).join('')+'…'}
  return lines
 }
-// Use projected CSS pixels and account for adaptive downsampling. Curved titles
-// remain on the sphere farther away; flat titles can use centered native text.
+// Use projected CSS pixels. Curved titles stay enabled at half the previous
+// projected size (roughly twice the camera distance), without downsampling their
+// textures or the renderer. Flat titles retain their native-text fallback.
 const titleMetrics=new Map()
 export function sphereTitleReadable(title,radius,curved=false,pixelRatio=1,subtitle=''){
- if(!title||!Number.isFinite(radius)||radius<(curved?8:12))return false
+ if(!title||!Number.isFinite(radius)||radius<(curved?4:12))return false
  const key=JSON.stringify([title,subtitle])
  let metrics=titleMetrics.get(key)
  if(!metrics){
@@ -28,7 +29,7 @@ export function sphereTitleReadable(title,radius,curved=false,pixelRatio=1,subti
  const size=curved
   ?Math.min(224/(metrics.lines*1.18),480/(metrics.columns*.64))*2*Math.sin(.55)*radius/256
   :Math.min(1.3*radius/(metrics.lines*1.18),1.65*radius/(metrics.columns*.64))
- return size*Math.min(1,pixelRatio)>=(curved?6:12)
+ return size*Math.min(1,pixelRatio)>=(curved?3:12)
 }
 export function paintSphereTitle(context,title,x,y,width,height,subtitle=''){
  const lines=sphereTitleLines(title)

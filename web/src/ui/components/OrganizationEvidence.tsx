@@ -3,14 +3,16 @@ import { Link } from 'react-router-dom'
 import { useEcosystemQuery, type QueryMeta } from '../../features/ecosystem/ecosystemApi'
 import './organization-evidence.css'
 import {OrganizationAnnualStatements} from './OrganizationAnnualStatements'
+import {MarylandFundingTotals} from './MarylandFundingTotals'
 import {useGroupingMembers} from './OrganizationGrouping'
 import {OrganizationFinancialTotals,type FinancialTotals} from './OrganizationFinancialTotals'
 import {useOrganizationYear} from '../../features/ecosystem/organizationYear'
-import {organizationEvidenceKinds as labels,organizationEvidenceLabel} from './organizationEvidenceLabel'
+import {organizationEvidenceKinds as labels} from './organizationEvidenceLabel'
+
+import {OrganizationRecordCard,type OrganizationRecord} from './OrganizationRecordCard'
 
 type RelatedOrganization = {id:string; name:string; slug:string|null; classification:string; recordCount:number; sourceUrl?:string}
-type Evidence = {id:string; sourceLabel:string; targetLabel:string; kind:string; financialFactType?:string; financialMeasure?:string; measurement?:string; status?:string; grantStatus?:string; type?:string; evidence?:string; amount:number|null; currency:string|null; amountLabel?:string; date?:string; fiscalYear?:number; sourceUrl?:string; description?:string; notes?:string; sourceSystem?:string; sourceDataset?:string; agencyAttachment?:{method:string}; sourceAgency?:{label:string;code:string}}
-type Report = QueryMeta & {organization:RelatedOrganization|null; financialTotals?:FinancialTotals; financialMembers?:string[]; parents:RelatedOrganization[]; children:RelatedOrganization[]; groups:{kind:string;count:number}[]; records:Evidence[]; total:number; offset:number; nextOffset:number|null}
+type Report = QueryMeta & {organization:RelatedOrganization|null; financialTotals?:FinancialTotals; financialMembers?:string[]; parents:RelatedOrganization[]; children:RelatedOrganization[]; groups:{kind:string;count:number}[]; records:OrganizationRecord[]; total:number; offset:number; nextOffset:number|null}
 const safeSourceUrl=(value?:string)=>{try{const url=new URL(value||'');return ['http:','https:'].includes(url.protocol)?url.href:undefined}catch{return undefined}}
 const classificationLabels:Record<string,string> = {department:'Departments',agency:'Agencies, offices and branches',budget_heading:'Budget headings',organization:'Related organizations'}
 function EvidenceRecords({handle,members}:{handle:string;members?:string}) {
@@ -26,12 +28,8 @@ function EvidenceRecords({handle,members}:{handle:string;members?:string}) {
   <p>{data.financialMembers?.length?`These records cover the ${data.financialMembers.length.toLocaleString()} organizations in this rollup; original sources and recipients are preserved.`:'These records concern this organization.'} Annual statements, approvals, payments and appropriations are separate observations, not amounts to add together.</p>
   <label>Evidence type <select value={kind} onChange={event=>{setKind(event.target.value);setOffset(0)}}><option value="">All evidence ({data.organization.recordCount.toLocaleString()})</option>{[...counts].map(([value,count])=><option key={value} value={value}>{labels[value]||value} ({count.toLocaleString()})</option>)}</select></label>
   <p role="status">{data.total?`${offset+1}–${Math.min(offset+data.records.length,data.total)} of ${data.total.toLocaleString()} records`:'No records in this snapshot.'}</p>
-  <ol className="organization-evidence-list" start={offset+1}>{data.records.map(row=><li key={row.id}>
-   <strong>{row.sourceLabel || 'Unspecified source'} → {row.targetLabel || 'Unspecified recipient'}</strong>
-   <p>{organizationEvidenceLabel(row)} · {row.date || (row.fiscalYear?`FY${row.fiscalYear}`:'Date not supplied')}{row.amount!==null&&Number.isFinite(row.amount)?` · ${row.amount.toLocaleString(undefined,{maximumFractionDigits:2})} ${row.currency||''}`:''}{row.amountLabel?` · ${row.amountLabel}`:''}</p>
-   {row.sourceSystem&&<p>{row.sourceSystem.replaceAll('_',' ')}{row.sourceDataset?` · ${row.sourceDataset.toUpperCase()}`:''}{row.sourceAgency?` · Source agency code ${row.sourceAgency.code}`:''}</p>}
-   {safeSourceUrl(row.sourceUrl)&&<a href={safeSourceUrl(row.sourceUrl)} target="_blank" rel="noreferrer">Source evidence</a>}
-   {(row.description||row.notes)&&<details><summary>Record details</summary><p>{row.description}</p>{row.notes&&<p>{row.notes}</p>}</details>}
+  <ol className="organization-evidence-list" start={offset+1}>{data.records.map(row=><li key={row.transactionRecordId||row.id}>
+   <OrganizationRecordCard row={row} scope={new Set(data.financialMembers?.length?data.financialMembers:[data.organization!.id])}/>
   </li>)}</ol>
   <div className="organization-evidence-actions"><button disabled={offset===0} onClick={()=>setOffset(Math.max(0,offset-25))}>Previous records</button><button disabled={data.nextOffset===null} onClick={()=>setOffset(data.nextOffset!)}>Next records</button></div>
  </section>
@@ -49,6 +47,7 @@ export function OrganizationEvidence({slug}:{slug:string}) {
  const groups=new Map<string,RelatedOrganization[]>();for(const child of data.children){const key=child.classification||'organization';groups.set(key,[...(groups.get(key)||[]),child])}
  const current=selected?data.children.find(child=>child.id===selected):data.organization
  return <section className="organization-evidence" aria-label="Organization relationships and evidence">
+  <MarylandFundingTotals organizationId={data.organization.id} fy={fy}/>
   <OrganizationFinancialTotals totals={data.financialTotals} fy={fy} organizationCount={data.financialMembers?.length}/>
   <OrganizationAnnualStatements organizationId={data.organization.id} fy={fy}/>
   {!!data.parents.length&&<><h2>Listed under</h2><ul>{data.parents.map(parent=><li key={parent.id}>{parent.slug?<Link to={`/orgs/${encodeURIComponent(parent.slug)}?${new URLSearchParams({fy})}`}>{parent.name}</Link>:parent.name}{safeSourceUrl(parent.sourceUrl)&&<> · <a href={safeSourceUrl(parent.sourceUrl)} target="_blank" rel="noreferrer">Relationship source</a></>}</li>)}</ul></>}

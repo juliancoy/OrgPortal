@@ -1,0 +1,30 @@
+.organization-record-card { --record-bg:#f1f5f9; --record-ink:#334155; --record-edge:#94a3b8; padding:14px; border:1px solid var(--border); border-radius:16px; background:var(--panel); display:grid; gap:14px; min-width:0; overflow-wrap:anywhere; font-size:.85rem; line-height:1.5; }
+.organization-record-card[data-payment="true"][data-direction="received"] { --record-bg:#dcfce7; --record-ink:#14532d; --record-edge:#4b9d71; }
+.organization-record-card[data-payment="true"][data-direction="disbursed"] { --record-bg:#ffedd5; --record-ink:#7c2d12; --record-edge:#ba792e; }
+.organization-record-card[data-payment="false"] { --record-bg:#ede9fe; --record-ink:#4c1d95; --record-edge:#9b83c9; }
+[data-theme="dark"] .organization-record-card { --record-bg:#243548; --record-ink:#e2e8f0; --record-edge:#94a3b8; }
+[data-theme="dark"] .organization-record-card[data-payment="true"][data-direction="received"] { --record-bg:#123e31; --record-ink:#c5f9df; --record-edge:#62b793; }
+[data-theme="dark"] .organization-record-card[data-payment="true"][data-direction="disbursed"] { --record-bg:#4b3019; --record-ink:#ffe1b5; --record-edge:#cb9a5e; }
+[data-theme="dark"] .organization-record-card[data-payment="false"] { --record-bg:#32264e; --record-ink:#e8dcff; --record-edge:#ab94d1; }
+.organization-record-badges { display:flex; flex-wrap:wrap; gap:6px; grid-column:1 / -1; }
+.organization-record-badge { border:1px solid var(--record-edge); border-radius:999px; padding:3px 9px; background:var(--record-bg); color:var(--record-ink); font-size:.75rem; font-weight:600; }
+.organization-record-nonpayment { border-style:dashed; }
+.organization-record-card .organization-transaction-bubble { box-sizing:border-box; width:min(100%,var(--transaction-width)); min-height:108px; aspect-ratio:1.6; margin:auto; border:1px solid var(--record-edge); border-radius:50%; background:var(--record-bg); color:var(--record-ink); padding:22px 16px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5px; text-align:center; }
+.organization-record-card[data-direction="internal"] .organization-transaction-bubble { border-style:dashed; }
+.organization-record-card .organization-transaction-bubble strong { font-size:1rem; font-variant-numeric:tabular-nums; line-height:1.35; }
+.organization-record-body { min-width:0; display:grid; gap:10px; align-content:start; }
+.organization-record-card .organization-record-body p { margin:0; }
+.organization-record-description { font-weight:600; }
+.organization-record-parties { display:grid; gap:4px; font-size:.8rem; }
+.organization-record-date { font-size:.8rem; color:var(--muted); }
+.organization-record-source { display:grid; gap:4px; padding-top:10px; border-top:1px solid var(--border); font-size:.78rem; }
+.organization-record-source a { width:fit-content; padding-block:5px; text-underline-offset:3px; font-weight:600; }
+.organization-record-card details { font-size:.78rem; margin:0; }
+.organization-record-card summary { cursor:pointer; padding-block:4px; }
+.organization-record-card details p { padding-top:8px; }
+.organization-record-card code { white-space:normal; overflow-wrap:anywhere; }
+.organization-evidence-list,.organization-transaction-bubbles ol { container-type:inline-size; container-name:record-list; }
+@container record-list (min-width:560px) {
+ .organization-record-card { grid-template-columns:224px minmax(0,1fr); padding:18px; gap:16px 24px; }
+ .organization-record-card .organization-transaction-bubble { margin:0 auto; align-self:start; }
+}

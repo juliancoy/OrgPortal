@@ -1,0 +1,21 @@
+.maryland-funding{margin:0 0 1.5rem;padding:1rem;border:1px solid var(--border);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.maryland-funding h3,.maryland-funding h4{margin:0}
+.maryland-funding-period{margin:.35rem 0 1rem;font-size:.9rem;color:var(--muted)}
+.maryland-funding-series+ .maryland-funding-series{border-top:1px solid var(--border);padding-top:1rem;margin-top:1rem}
+.maryland-funding-series header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.maryland-funding-status{font-size:.78rem;border:1px solid #ae791c;border-radius:1rem;padding:.15rem .6rem}
+.maryland-funding-status[data-actual=true]{border-color:#34896a}
+.maryland-funding-total{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.maryland-funding-total>span:last-child{font-size:.9rem;flex:1 1 12rem}
+.maryland-funding-amount{display:inline-block;padding:.55rem .8rem;border-radius:2rem;border:1px solid #6bafa6;background:#e4f5f0;color:#17483e;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+[data-theme=dark] .maryland-funding-amount{background:#163d36;color:#bdf5e1;border-color:#438b77}
+.maryland-funding-entries{margin:.6rem 0}
+.maryland-funding-entries>div{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;padding:.55rem 0;border-bottom:1px solid var(--border)}
+.maryland-funding-entries dt{flex:1 1 16rem;line-height:1.4}
+.maryland-funding-entries dd{margin:0}
+.maryland-funding-scope,.maryland-funding-note,.maryland-funding-provenance{font-size:.85rem;line-height:1.5}
+.maryland-funding summary{cursor:pointer}
+.maryland-funding-provenance code{font-size:.75rem;word-break:break-all}
+.maryland-funding-note{margin-bottom:0}
+.maryland-funding-compact{padding:.7rem;margin-top:.75rem}
+.maryland-funding-compact .maryland-funding-entries dt{flex-basis:100%}

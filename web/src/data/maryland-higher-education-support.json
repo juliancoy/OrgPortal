@@ -1,0 +1,503 @@
+{
+  "reviewedAt": "2026-11-28",
+  "identitySnapshot": "1439bcf7d52b853e1d5955cd",
+  "sources": {
+    "public-support": {
+      "title": "State Support for Public Universities \u2014 Exhibit 1",
+      "publisher": "Maryland Department of Legislative Services",
+      "url": "https://mgaleg.maryland.gov/pubs/budgetfiscal/2027fy-budget-docs-operating-HIGHED-Higher-Education-Overview.pdf#page=6",
+      "sha256": "94cda54f31e69eefb171e5f7c1f7a749dfb6b0ae96a2f15cc82a14bc279dc68e",
+      "page": 6,
+      "precisionUsd": 1000,
+      "statuses": {
+        "2022": "Actual",
+        "2023": "Actual",
+        "2024": "Actual",
+        "2025": "Actual",
+        "2026": "Adjusted working budget",
+        "2027": "Adjusted allowance"
+      },
+      "label": "State operating support",
+      "scope": "Public four-year institutions and listed system programs. Excludes other higher education funding identified separately in the report, including agricultural extension and experimental station programs. This is not a total of every state capital grant, contract or student-aid payment.",
+      "totals": {
+        "2022": 1675385000,
+        "2023": 2070215000,
+        "2024": 2442133000,
+        "2025": 2552902000,
+        "2026": 2416850000,
+        "2027": 2493813000
+      }
+    },
+    "sellinger": {
+      "title": "Aid to Non-Public Institutions of Higher Education \u2014 Sellinger Program",
+      "publisher": "Maryland Department of Budget and Management",
+      "url": "https://dbm.maryland.gov/budget/Documents/operbudget/2027/proposed/FY2027-Volume2.pdf#page=288",
+      "sha256": "fe619942e009d4856d743863e1f62af8e42a6f77174c0ebce90b6a5f094356bb",
+      "page": 288,
+      "precisionUsd": 1,
+      "statuses": {
+        "2025": "Actual",
+        "2026": "Estimated",
+        "2027": "Allowance"
+      },
+      "label": "Sellinger program support",
+      "scope": "Sellinger operating aid to 13 independent institutions only. Other Maryland grants, contracts, capital support and student aid are outside this program total.",
+      "totals": {
+        "2025": 72594105,
+        "2026": 73322724,
+        "2027": 77789747
+      }
+    }
+  },
+  "institutions": [
+    {
+      "id": "umb",
+      "name": "University of Maryland, Baltimore Campus",
+      "organizationIds": [
+        "source-label:maryland_comptroller:agency:b3b45eb3a2b8deba3b26f86a113ec773",
+        "source-label:maryland_comptroller:agency:2a0dc51cf19dbaf4bf826516db58675f",
+        "source-label:maryland_comptroller:recipient:7c14b7208d28f1feb8f00d3c36a5d298",
+        "source-label:maryland_comptroller:recipient:b3b45eb3a2b8deba3b26f86a113ec773"
+      ],
+      "series": "public-support",
+      "amounts": {
+        "2022": 260200000,
+        "2023": 324362000,
+        "2024": 365328000,
+        "2025": 377623000,
+        "2026": 363091000,
+        "2027": 372677000
+      }
+    },
+    {
+      "id": "college-park",
+      "name": "University of Maryland, College Park Campus",
+      "organizationIds": [
+        "source-label:maryland_comptroller:agency:34d02e0216592460a73da8de4171fbe5",
+        "source-label:maryland_comptroller:agency:b4cdec40a99456a2ea84b90ecc184b4a",
+        "source-label:maryland_comptroller:recipient:34d02e0216592460a73da8de4171fbe5"
+      ],
+      "series": "public-support",
+      "amounts": {
+        "2022": 551840000,
+        "2023": 662658000,
+        "2024": 832464000,
+        "2025": 861663000,
+        "2026": 780006000,
+        "2027": 806555000
+      }
+    },
+    {
+      "id": "bowie",
+      "name": "Bowie State University",
+      "organizationIds": [
+        "source-label:maryland_comptroller:agency:36482f390aa7736c80552ea7a704ef49",
+        "source-label:maryland_comptroller:recipient:36482f390aa7736c80552ea7a704ef49"
+      ],
+      "series": "public-support",
+      "amounts": {
+        "2022": 50798000,
+        "2023": 72755000,
+        "2024": 85207000,
+        "2025": 88363000,
+        "2026": 86877000,
+        "2027": 86965000
+      }
+    },
+    {
+      "id": "towson",
+      "name": "Towson University",
+      "organizationIds": [
+        "source-label:maryland_comptroller:agency:dbe35dc50cf1737c13859bca8367f311"
+      ],
+      "series": "public-support",
+      "amounts": {
+        "2022": 147389000,
+        "2023": 179883000,
+        "2024": 203642000,
+        "2025": 222803000,
+        "2026": 209941000,
+        "2027": 224076000
+      }
+    },
+    {
+      "id": "umes",
+      "name": "University of Maryland Eastern Shore",
+      "organizationIds": [
+        "source-label:maryland_comptroller:agency:036e7bfc652f847267bce9cb0aa42686",
+        "source-label:maryland_comptroller:agency:1a0ef517a42cddaf4fa06b56ef7bb081",
+        "source-label:maryland_comptroller:recipient:036e7bfc652f847267bce9cb0aa42686"
+      ],
+      "series": "public-support",
+      "amounts": {
+        "2022": 43542000,
+        "2023": 60480000,
+        "2024": 74788000,
+        "2025": 83481000,
+        "2026": 77087000,
+        "2027": 78570000
+      }
+    },
+    {
+      "id": "frostburg",
+      "name": "Frostburg State University",
+      "organizationIds": [
+        "source-label:maryland_comptroller:agency:0802733a0cb326363b067299ab8279e2",
+        "source-label:maryland_comptroller:recipient:25fd3dfd46a07c363370a1065cac61db"
+      ],
+      "series": "public-support",
+      "amounts": {
+        "2022": 45260000,
+        "2023": 55047000,
+        "2024": 60267000,
+        "2025": 63568000,
+        "2026": 61736000,
+        "2027": 64018000
+      }
+    },
+    {
+      "id": "coppin",
+      "name": "Coppin State University",
+      "organizationIds": [
+        "source-label:maryland_comptroller:agency:fb90bc7d375b8424063a4d2ad35d2268"
+      ],
+      "series": "public-support",
+      "amounts": {
+        "2022": 47982000,
+        "2023": 62652000,
+        "2024": 70217000,
+        "2025": 71686000,
+        "2026": 71544000,
+        "2027": 72419000
+      }
+    },
+    {
+      "id": "baltimore",
+      "name": "University of Baltimore",
+      "organizationIds": [
+        "source-label:maryland_comptroller:agency:02e4d65b221b0b0891fad03054e66b61"
+      ],
+      "series": "public-support",
+      "amounts": {
+        "2022": 45266000,
+        "2023": 54781000,
+        "2024": 61965000,
+        "2025": 65120000,
+        "2026": 62408000,
+        "2027": 64104000
+      }
+    },
+    {
+      "id": "salisbury",
+      "name": "Salisbury University",
+      "organizationIds": [
+        "source-label:maryland_comptroller:agency:9e2d86646437bc7bc7fdaf47725e55be",
+        "source-label:maryland_comptroller:recipient:9e2d86646437bc7bc7fdaf47725e55be"
+      ],
+      "series": "public-support",
+      "amounts": {
+        "2022": 63904000,
+        "2023": 78645000,
+        "2024": 91824000,
+        "2025": 96955000,
+        "2026": 92530000,
+        "2027": 95582000
+      }
+    },
+    {
+      "id": "global",
+      "name": "University of Maryland Global Campus",
+      "organizationIds": [
+        "source-label:maryland_comptroller:agency:3e3fc157706ae0a0277213d5ffad3977",
+        "source-label:maryland_comptroller:agency:5f73183b68859ec05aceda00368519dd"
+      ],
+      "series": "public-support",
+      "amounts": {
+        "2022": 45612000,
+        "2023": 57317000,
+        "2024": 66394000,
+        "2025": 65586000,
+        "2026": 63264000,
+        "2027": 63771000
+      }
+    },
+    {
+      "id": "umbc",
+      "name": "University of Maryland Baltimore County",
+      "organizationIds": [
+        "org-university-of-maryland-baltimore-county",
+        "source-label:maryland_comptroller:agency:2fb8dc9daabd5873650854dcfb107c34",
+        "source-label:maryland_comptroller:agency:45fdc8b5e3a50412bf9223ef134919d8",
+        "source-label:maryland_comptroller:recipient:45fdc8b5e3a50412bf9223ef134919d8"
+      ],
+      "series": "public-support",
+      "amounts": {
+        "2022": 160917000,
+        "2023": 190913000,
+        "2024": 209732000,
+        "2025": 220951000,
+        "2026": 218287000,
+        "2027": 224126000
+      }
+    },
+    {
+      "id": "umces",
+      "name": "University of Maryland Center for Environmental Science",
+      "organizationIds": [
+        "source-label:maryland_comptroller:agency:d2d172025ebb3cbcf738301a62703bb9",
+        "source-label:maryland_comptroller:recipient:d2d172025ebb3cbcf738301a62703bb9"
+      ],
+      "series": "public-support",
+      "amounts": {
+        "2022": 22824000,
+        "2023": 26582000,
+        "2024": 28332000,
+        "2025": 29546000,
+        "2026": 28552000,
+        "2027": 29271000
+      }
+    },
+    {
+      "id": "usm-office",
+      "name": "University System of Maryland Office",
+      "organizationIds": [],
+      "series": "public-support",
+      "amounts": {
+        "2022": 20244000,
+        "2023": 24824000,
+        "2024": 26528000,
+        "2025": 27950000,
+        "2026": 26868000,
+        "2027": 27960000
+      }
+    },
+    {
+      "id": "shady-grove",
+      "name": "Universities at Shady Grove",
+      "organizationIds": [
+        "source-label:maryland_comptroller:agency:9f4a3e8e5cef10fbebe7c6a4803b0481"
+      ],
+      "series": "public-support",
+      "amounts": {
+        "2022": 22405000,
+        "2023": 29776000,
+        "2024": 33899000,
+        "2025": 29435000,
+        "2026": 28264000,
+        "2027": 28655000
+      }
+    },
+    {
+      "id": "morgan",
+      "name": "Morgan State University",
+      "organizationIds": [
+        "source-label:maryland_comptroller:agency:509192be370cdeb7750245c7ffd17285",
+        "source-label:maryland_comptroller:recipient:509192be370cdeb7750245c7ffd17285",
+        "source-label:maryland_comptroller:recipient:8ed543a7733083e7c0be965d83319fff"
+      ],
+      "series": "public-support",
+      "amounts": {
+        "2022": 116846000,
+        "2023": 155483000,
+        "2024": 190814000,
+        "2025": 205282000,
+        "2026": 203507000,
+        "2027": 208893000
+      }
+    },
+    {
+      "id": "st-marys",
+      "name": "St. Mary's College of Maryland",
+      "organizationIds": [
+        "source-label:maryland_comptroller:agency:41ad02d16f8bd2c92f8ca6f6e980730f",
+        "source-label:maryland_comptroller:recipient:41ad02d16f8bd2c92f8ca6f6e980730f",
+        "source-label:maryland_comptroller:recipient:7e9cc2b8f71f32641507e28ae692a77a"
+      ],
+      "series": "public-support",
+      "amounts": {
+        "2022": 30357000,
+        "2023": 34056000,
+        "2024": 40733000,
+        "2025": 42888000,
+        "2026": 42888000,
+        "2027": 46171000
+      }
+    },
+    {
+      "id": "sellinger-capitol-technology-university",
+      "name": "Capitol Technology University",
+      "organizationIds": [
+        "source-label:maryland_comptroller:recipient:90c1d77bace2e3b156fef225f609934a"
+      ],
+      "series": "sellinger",
+      "amounts": {
+        "2025": 749958,
+        "2026": 914981,
+        "2027": 1081983
+      }
+    },
+    {
+      "id": "sellinger-goucher-college",
+      "name": "Goucher College",
+      "organizationIds": [
+        "source-label:maryland_comptroller:recipient:1d5fd2b886c660448773c26c3d87b0bd"
+      ],
+      "series": "sellinger",
+      "amounts": {
+        "2025": 3086371,
+        "2026": 3168940,
+        "2027": 3462650
+      }
+    },
+    {
+      "id": "sellinger-hood-college",
+      "name": "Hood College",
+      "organizationIds": [
+        "source-label:maryland_comptroller:recipient:aeb41eca32a28d8a46b4569cbeddb18f"
+      ],
+      "series": "sellinger",
+      "amounts": {
+        "2025": 3653375,
+        "2026": 3611811,
+        "2027": 3634666
+      }
+    },
+    {
+      "id": "sellinger-johns-hopkins-university",
+      "name": "Johns Hopkins University",
+      "organizationIds": [
+        "org-johns-hopkins-university",
+        "source-label:maryland_comptroller:recipient:2b551450a5e619ffff7da7fd76286361",
+        "source-label:maryland_comptroller:recipient:558189f677c575be44e04f1013b5ecad",
+        "source-label:maryland_comptroller:recipient:ccdeb7b2959ec1c7d2ff33505d2ea090",
+        "source-label:maryland_comptroller:recipient:cedcbbc7059a4b6bdc8726da94e48748"
+      ],
+      "series": "sellinger",
+      "amounts": {
+        "2025": 19735989,
+        "2026": 20554298,
+        "2027": 21284049
+      }
+    },
+    {
+      "id": "sellinger-loyola-university-maryland",
+      "name": "Loyola University Maryland",
+      "organizationIds": [
+        "source-label:maryland_comptroller:recipient:ab7783346d53a23a28eeaea239f8c52c"
+      ],
+      "series": "sellinger",
+      "amounts": {
+        "2025": 12781606,
+        "2026": 12550328,
+        "2027": 13366529
+      }
+    },
+    {
+      "id": "sellinger-maryland-institute-college-of-art",
+      "name": "Maryland Institute College of Art",
+      "organizationIds": [
+        "source-label:maryland_comptroller:recipient:20186eaf418bf5a18a7b03c57fc84ca5",
+        "source-label:maryland_comptroller:recipient:9403ae8fd10189895b8bc2d0ec9c6124"
+      ],
+      "series": "sellinger",
+      "amounts": {
+        "2025": 4117361,
+        "2026": 3745718,
+        "2027": 3825336
+      }
+    },
+    {
+      "id": "sellinger-mcdaniel-college",
+      "name": "McDaniel College",
+      "organizationIds": [
+        "source-label:maryland_comptroller:recipient:781332e0a59d46ba4924e2f4d5e9acc7",
+        "source-label:maryland_comptroller:recipient:a0ffbbb6861a8815087fa55726ebaa65"
+      ],
+      "series": "sellinger",
+      "amounts": {
+        "2025": 5989757,
+        "2026": 5945264,
+        "2027": 6200024
+      }
+    },
+    {
+      "id": "sellinger-mount-st-mary-s-university",
+      "name": "Mount St. Mary's University",
+      "organizationIds": [
+        "source-label:maryland_comptroller:recipient:d86a8898a28574fdaf3d5c1cda293e8a",
+        "source-label:maryland_comptroller:recipient:e0b626a87870665d991257bce7a467fb"
+      ],
+      "series": "sellinger",
+      "amounts": {
+        "2025": 5553917,
+        "2026": 5476872,
+        "2027": 5537796
+      }
+    },
+    {
+      "id": "sellinger-notre-dame-of-maryland-university",
+      "name": "Notre Dame of Maryland University",
+      "organizationIds": [
+        "source-label:maryland_comptroller:recipient:03d4d9cf7af7e3b182586d5a983e9d7e",
+        "source-label:maryland_comptroller:recipient:62cb54a1165c677153f27ca57b720f62"
+      ],
+      "series": "sellinger",
+      "amounts": {
+        "2025": 1869268,
+        "2026": 2037187,
+        "2027": 3462422
+      }
+    },
+    {
+      "id": "sellinger-st-john-s-college",
+      "name": "St. John's College",
+      "organizationIds": [],
+      "series": "sellinger",
+      "amounts": {
+        "2025": 1703607,
+        "2026": 1701410,
+        "2027": 1649412
+      }
+    },
+    {
+      "id": "sellinger-stevenson-university",
+      "name": "Stevenson University",
+      "organizationIds": [
+        "source-label:maryland_comptroller:recipient:2077e1c82c563789714d88293ce5f2be",
+        "source-label:maryland_comptroller:recipient:73732a88c61f930c4f26942c40e8597d",
+        "source-label:maryland_comptroller:recipient:d3dd67b98f0fac31d2b8578f93a6d336"
+      ],
+      "series": "sellinger",
+      "amounts": {
+        "2025": 8847919,
+        "2026": 9206521,
+        "2027": 9777166
+      }
+    },
+    {
+      "id": "sellinger-washington-adventist-university",
+      "name": "Washington Adventist University",
+      "organizationIds": [],
+      "series": "sellinger",
+      "amounts": {
+        "2025": 1496790,
+        "2026": 1367650,
+        "2027": 1340803
+      }
+    },
+    {
+      "id": "sellinger-washington-college",
+      "name": "Washington College",
+      "organizationIds": [
+        "source-label:maryland_comptroller:recipient:30eb728686468d554f225901fc7a850c",
+        "source-label:maryland_comptroller:recipient:4357d31ccc6db861756900fedcab0d2b"
+      ],
+      "series": "sellinger",
+      "amounts": {
+        "2025": 3008187,
+        "2026": 3041744,
+        "2027": 3166911
+      }
+    }
+  ]
+}
