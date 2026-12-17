@@ -221,11 +221,12 @@ export async function queryEcosystem(read,section,params){
  return {body:{...meta,...(section==='performance'?manifest.performance:{}),records:section==='organizations'?rows.map(({id,name,type})=>({id,name,type})):rows,total:ids.length,offset,nextOffset:offset+limit<ids.length?offset+limit:null}}
 }
 export async function ecosystemResponse(request,read){
- const url=new URL(request.url),section=url.pathname.split('/').pop()
+ const url=new URL(request.url),section=url.pathname.slice('/api/ecosystem/'.length)
+ if(!url.pathname.startsWith('/api/ecosystem/')||section.includes('/'))return Response.json({error:'Unknown ecosystem view'},{status:404,headers:{'Cache-Control':'no-store'}})
  if(request.method!=='GET'&&request.method!=='HEAD')return Response.json({error:'Use GET'},{status:405,headers:{Allow:'GET, HEAD'}})
  try{
   const result=await queryEcosystem(read,section,url.searchParams),status=result.status||200
-  const headers={'Cache-Control':status===200?'public, max-age=60, must-revalidate':'no-store','X-Content-Type-Options':'nosniff'}
+  const headers={'Cache-Control':status!==200?'no-store':section==='graph'?'private, no-store':'public, max-age=60, must-revalidate','X-Content-Type-Options':'nosniff'}
   if(result.csv!==undefined)return new Response(request.method==='HEAD'?null:result.csv,{headers:{...headers,'Content-Type':'text/csv;charset=utf-8','Content-Disposition':'attachment; filename="company-funding.csv"'}})
   if(result.body.version)headers['X-Ecosystem-Version']=result.body.version
   return new Response(request.method==='HEAD'?null:JSON.stringify(result.body),{status,headers:{...headers,'Content-Type':'application/json'}})

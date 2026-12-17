@@ -9,6 +9,7 @@
 # Build output
 **/dist/
 **/dist-ssr/
+/web/dist-bundle-audit/
 **/build/
 **/.vite/
 
@@ -33,6 +34,7 @@ logs/
 **/.npm/
 **/.pnpm-store/
 .local/
+/.local-reports/
 
 # OS / editor files
 .DS_Store

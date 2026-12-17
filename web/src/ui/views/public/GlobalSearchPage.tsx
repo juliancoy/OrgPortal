@@ -50,6 +50,7 @@ type SearchUser = {
 }
 
 type SearchCacheEntry = {
+  personalized?: boolean
   orgs: SearchOrganization[]
   events: SearchEvent[]
   users: SearchUser[]
@@ -74,6 +75,7 @@ export function GlobalSearchPage() {
   const [orgs, setOrgs] = useState<SearchOrganization[]>([])
   const [events, setEvents] = useState<SearchEvent[]>([])
   const [users, setUsers] = useState<SearchUser[]>([])
+  const [personalized, setPersonalized] = useState(false)
   const [groupLinks, setGroupLinks] = useState<Record<string, string>>({})
   const [groupSource, setGroupSource] = useState<SearchOrganization | null>(null)
   const [funds, setFunds] = useState<FundOrganization[]>([])
@@ -106,6 +108,7 @@ export function GlobalSearchPage() {
       return
     }
 
+    setPersonalized(false)
     const cacheKey = `${user?.id || "guest"}:${q}`
     const cached = token ? undefined : cacheRef.current.get(cacheKey)
     if (cached) {
@@ -142,6 +145,7 @@ export function GlobalSearchPage() {
           const oldestKey = cacheRef.current.keys().next().value
           if (oldestKey) cacheRef.current.delete(oldestKey)
         }
+        setPersonalized(data.personalized === true)
         setOrgs(next.orgs)
         setEvents(next.events)
         setUsers(next.users)
@@ -224,7 +228,7 @@ export function GlobalSearchPage() {
     <section className="panel search-page">
       <h1 style={{ marginTop: 0 }}>Search</h1>
       <GlobalSearchForm key={q} initialQuery={q} />
-      {token && <p className="muted">Ranked for you using your memberships, connections, registrations, and favorites.</p>}
+      {token && personalized && !status && <p className="muted">Ranked for you using your memberships, connections, registrations, and favorites.</p>}
       {status ? <p className="muted">{status}</p> : <p className="muted">{total} results</p>}
       {orgs.length>1&&!funds.length?<p className="muted search-group-help">Organizations with the same name are grouped automatically. Drag any organization card onto another group, or use the group buttons. Grouping changes only this view.</p>:null}
 
@@ -240,7 +244,7 @@ export function GlobalSearchPage() {
                   const assigned = orgs.filter(org => fundAssignments[org.id] === fund.id)
                   return <article key={fund.id} className={`search-fund-target${assigned.length ? ' has-assigned-records' : ''}`}
                     onDragOver={event=>{if(draggedOrgId.current){event.preventDefault();event.dataTransfer.dropEffect='move'}}}
-                    onDrop={event=>{event.preventDefault();const sourceId=event.dataTransfer.getData('application/x-orgportal-organization')||draggedOrgId.current;if(sourceId)setFundAssignments(current=>({...current,[sourceId]:fund.id}));draggedOrgId.current=''}}>
+                    onDrop={event=>{event.preventDefault();const sourceId=event.dataTransfer.getData('application/x-orgportal-organization')||draggedOrgId.current;if(sourceId&&sourceId!==fund.id)setFundAssignments(current=>({...current,[sourceId]:fund.id}));draggedOrgId.current=''}}>
                     <header><Link to={`/orgs/${encodeURIComponent(fund.slug)}`}>{fund.name}</Link><span className="muted">{assigned.length} record{assigned.length===1?'':'s'} placed here</span></header>
                     <div className="search-fund-candidates">
                       {assigned.length ? assigned.map(org=><span key={org.id} className="search-fund-candidate">{org.name}<button type="button" aria-label={`Remove ${org.name} from ${fund.name}`} onClick={()=>setFundAssignments(current=>{const next={...current};delete next[org.id];return next})}>×</button></span>) : <span className="muted">Drop a matching organization here</span>}

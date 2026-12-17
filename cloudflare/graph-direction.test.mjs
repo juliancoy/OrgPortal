@@ -41,3 +41,10 @@ test('context child survives pagination without admitting unrelated or incoming 
  assert(!ids(await graph({direction:'children',include:'e'},fixture)).includes('e'))
  assert(!ids(await graph({direction:'parents',include:'g299'},fixture)).includes('g299'))
 })
+
+test('successful graph responses cannot be cached',async()=>{
+ const {read}=directionFixture()
+ const response=await ecosystemResponse(new Request('https://example.test/api/ecosystem/graph?org=b'),read)
+ assert.equal(response.status,200)
+ assert.equal(response.headers.get('cache-control'),'private, no-store')
+})

@@ -20,10 +20,16 @@ it('requires a verified local session for the full graph', async () => {
  expect(anonymous.response.statusCode).toBe(401)
  expect(anonymous.response.end).toHaveBeenCalledWith(expect.stringContaining('Authentication required'))
 
+ const nested=start()
+ nested.handle({url:'/extra/graph',method:'GET',headers:{}},nested.response,vi.fn())
+ await vi.waitFor(()=>expect(nested.response.end).toHaveBeenCalled())
+ expect(nested.response.statusCode).toBe(404)
+ expect(fetch).not.toHaveBeenCalled()
+
  const authenticated=start()
  authenticated.handle({url:'/graph',method:'GET',headers:{authorization:'Bearer local-token'}},authenticated.response,vi.fn())
  await vi.waitFor(()=>expect(authenticated.response.end).toHaveBeenCalled())
- expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/session$/),{headers:{Authorization:'Bearer local-token'}})
+ expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/session$/),{headers:{Authorization:'Bearer local-token'},redirect:'error'})
  expect(authenticated.response.end).not.toHaveBeenCalledWith(expect.stringContaining('Invalid credentials'))
 })
 
