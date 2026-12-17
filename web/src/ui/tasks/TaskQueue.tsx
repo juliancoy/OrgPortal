@@ -1,6 +1,6 @@
 import { startActivePolling } from '../../infrastructure/http/activePolling'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useMatch } from 'react-router-dom'
 import { useAuth } from '../../app/AppProviders'
 import { refreshRuntimeTokenFromSession } from '../../infrastructure/auth/sessionToken'
 import './tasks.css'
@@ -8,18 +8,22 @@ type Task = { id: string; title: string; kind: 'personal' | 'availability'; href
 export function signalTasksChanged() { window.dispatchEvent(new Event('portal:tasks-changed')) }
 export function useTaskQueue() {
  const {token,user}=useAuth()
+ const onboarding=useMatch('/orgs/:organization/onboarding')
+ const availability=useMatch('/orgs/:organization/availability/*')
+ const organization=(onboarding||availability)?.params.organization
+ const base=organization ? `/orgs/${encodeURIComponent(organization)}` : ''
  const [tasks,setTasks]=useState<Task[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false)
  const generation=useRef(0),refreshSequence=useRef(0)
  const refreshController=useRef<AbortController|null>(null)
  const request=useCallback(async(path='',init:RequestInit={})=>{
-  const send=(auth:string|null)=>fetch(`/api/org/api/tasks${path}`,{...init,headers:{'Content-Type':'application/json',...(auth?{Authorization:`Bearer ${auth}`}:{})}})
+  const send=(auth:string|null)=>fetch(`/api/org/api${base}/tasks${path}`,{...init,headers:{'Content-Type':'application/json',...(auth?{Authorization:`Bearer ${auth}`}:{})}})
   let response=await send(token)
   if(response.status===401){const refreshed=await refreshRuntimeTokenFromSession();if(refreshed)response=await send(refreshed)}
   if(!response.ok)throw new Error('Tasks could not be updated. Please try again.')
   const data=await response.json()
   if(path===''&&(!init.method||init.method==='GET')&&(!data||!Array.isArray(data.tasks)))throw new Error('Tasks unavailable. Please try again.')
   return data
- },[token])
+ },[base,token])
  const refresh=useCallback(async(signal?:AbortSignal)=>{
   if(!token)return
   refreshController.current?.abort()

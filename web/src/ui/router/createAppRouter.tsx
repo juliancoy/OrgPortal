@@ -88,6 +88,7 @@ const SendPage = lazy(() => import('../views/SendPage').then(module => ({ defaul
 const ReceivePage = lazy(() => import('../views/ReceivePage').then(module => ({ default: module.ReceivePage })))
 const TimebankPage = lazy(() => import('../views/TimebankPage').then(module => ({ default: module.TimebankPage })))
 const TenantResourcesPage = lazy(() => import('../views/TenantResourcesPage').then(module => ({ default: module.TenantResourcesPage })))
+const OrganizationBrandGuide = lazy(() => import('../views/TenantBrandingPage').then(module => ({ default: module.OrganizationBrandGuide })))
 const TenantBrandingPage = lazy(() => import('../views/TenantBrandingPage').then(module => ({ default: module.TenantBrandingPage })))
 const CreatePage = lazy(() => import('../views/CreatePage').then(module => ({ default: module.CreatePage })))
 const CreateForProfitPage = lazy(() => import('../views/CreateForProfitPage').then(module => ({ default: module.CreateForProfitPage })))
@@ -501,6 +502,10 @@ export function createAppRouter() {
             { path: '/orgs/:handle', element: <OrganizationProfileRoute /> },
           ] },
           // Public profile
+          { path: '/orgs/:organization/onboarding', element: <OnboardingPage /> },
+          { path: '/orgs/:organization/availability', element: <AvailabilityPage /> },
+          { path: '/orgs/:organization/availability/:id', element: <AvailabilityPage /> },
+          { path: '/orgs/:organization/branding', element: <OrganizationBrandGuide /> },
           { path: '/orgs/:handle/five-over-five', element: <FiveOverFivePage /> },
           { path: '/orgs/:handle/subscribe', element: <NewsletterSignupPage /> },
           { path: '/orgs/:handle/public', element: <LegacyOrganizationRoute /> },

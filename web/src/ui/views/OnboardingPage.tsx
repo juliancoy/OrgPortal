@@ -1,6 +1,6 @@
 import { invalidatePublicOrganizationData } from '../../data/publicOrganization/cache'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../app/AppProviders'
 import { refreshRuntimeTokenFromSession } from '../../infrastructure/auth/sessionToken'
 import { signalTasksChanged, useTaskQueue } from '../tasks/TaskQueue'
@@ -17,8 +17,8 @@ type Step = { id: string; title: string; description: string; href: string }
 type Onboarding = { enabled: boolean; organizationName: string; organizationId?: string; start_date: string; end_date: string; completed_at: string | null; availability_saved_at: string | null; acknowledgements: Record<string,string>; steps: Step[] }
 type Calendar = { start:string; end:string; timezone:string; slots:string[]; selected:string[]; suggested_slots:string[] }
 const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
-async function request(token:string|null,path='',init:RequestInit={}) {
- const send=(auth:string|null)=>fetch(`/api/org/api/onboarding${path}`,{...init,headers:{'Content-Type':'application/json',...(auth?{Authorization:`Bearer ${auth}`}:{})}})
+async function request(base:string,token:string|null,path='',init:RequestInit={}) {
+ const send=(auth:string|null)=>fetch(`/api/org/api${base}${path}`,{...init,headers:{'Content-Type':'application/json',...(auth?{Authorization:`Bearer ${auth}`}:{})}})
  let response=await send(token)
  if(response.status===401){const refreshed=await refreshRuntimeTokenFromSession();if(refreshed)response=await send(refreshed)}
  if(!response.ok)throw new Error((await response.text())||'Unable to update onboarding.')
@@ -47,7 +47,7 @@ function OnboardingTitle({data,busy,onApply}:{data:Onboarding;busy:boolean;onApp
 }
 export function OnboardingBanner() {
  const queue=useTaskQueue()
- const task=queue.tasks.find(task=>task.href?.startsWith('/onboarding'))
+ const task=queue.tasks.find(task=>task.href && /(?:^|\/)onboarding(?:#|$)/.test(task.href))
  return task ? <aside className="onboarding-banner"><strong>{task.title}</strong><span>Complete your onboarding tasks, starting with when you can meet.</span><Link to={task.href!}>Continue onboarding</Link></aside> : null
 }
 export function OnboardingPage({ availabilityOnly = false }: { availabilityOnly?: boolean } = {}) {
@@ -56,7 +56,9 @@ export function OnboardingPage({ availabilityOnly = false }: { availabilityOnly?
  const navigate=useNavigate()
  const gold=resolveBrandPalette(tenant||{}).find(color=>color.label==='BioTech Gold')?.value||'#D4AF37'
  const teal=resolveBrandPalette(tenant||{}).find(color=>color.label==='HealthTech Teal')?.value||tenant?.accent_color||'#155e59'
- const {hash}=useLocation()
+ const {hash,pathname}=useLocation()
+ const {organization}=useParams()
+ const base=organization ? `/orgs/${encodeURIComponent(organization)}/onboarding` : '/onboarding'
  const [data,setData]=useState<Onboarding|null>(null),[calendar,setCalendar]=useState<Calendar|null>(null)
  const [selected,setSelected]=useState(new Set<string>()),[dirty,setDirty]=useState(false)
  const selectionRef=useRef(new Set<string>()),saveQueue=useRef(Promise.resolve()),[saving,setSaving]=useState(false),[retry,setRetry]=useState(0)
@@ -66,20 +68,20 @@ export function OnboardingPage({ availabilityOnly = false }: { availabilityOnly?
  useEffect(()=>{
   let active=true
   setData(null);setCalendar(null);setSelected(new Set());setError('');setDirty(false)
-  if(token&&user)void request(token).then(async d=>{
+  if(token&&user)void request(base,token).then(async d=>{
    if(!active)return
    setData(d)
-   if(d.enabled){const c=await request(token,`/availability?timezone=${encodeURIComponent(timezone)}`);if(active){const draft=readAvailabilityDraft(user!.id,c.start,timezone,c.slots);setCalendar(c);selectionRef.current=new Set(draft??c.selected);setSelected(selectionRef.current);setDirty(draft!==null)}}
+   if(d.enabled){const c=await request(base,token,`/availability?timezone=${encodeURIComponent(timezone)}`);if(active){const draft=readAvailabilityDraft(user!.id,c.start,timezone,c.slots);setCalendar(c);selectionRef.current=new Set(draft??c.selected);setSelected(selectionRef.current);setDirty(draft!==null)}}
   }).catch(e=>{if(active)setError(e.message)})
   return()=>{active=false}
- },[user?.id,!!token])
+ },[base,user?.id,!!token])
  useEffect(()=>{
   if(!data?.enabled||!calendar||!hash)return
   document.getElementById(hash.slice(1))?.scrollIntoView({block:'start'})
  },[hash,data,calendar])
  async function save(path:string,body:unknown,method='POST') {
   setBusy(true);setError('');setMessage('')
-  try {await request(token,path,{method,body:JSON.stringify(body)});if(path==='/availability'&&user&&calendar){clearAvailabilityDraft(user.id,calendar.start,timezone);setDirty(false)}setData(await request(token));signalTasksChanged();setMessage(path==='/availability'?'Availability saved to your account. You can update it here anytime.':path==='/title'?'Title saved.':'Progress saved.')}catch(e){setError(e instanceof Error?e.message:'Unable to save.')}finally{setBusy(false)}
+  try {await request(base,token,path,{method,body:JSON.stringify(body)});if(path==='/availability'&&user&&calendar){clearAvailabilityDraft(user.id,calendar.start,timezone);setDirty(false)}setData(await request(base,token));signalTasksChanged();setMessage(path==='/availability'?'Availability saved to your account. You can update it here anytime.':path==='/title'?'Title saved.':'Progress saved.')}catch(e){setError(e instanceof Error?e.message:'Unable to save.')}finally{setBusy(false)}
  }
  useEffect(()=>{
   if(!dirty||!calendar||!user||!token)return
@@ -88,9 +90,9 @@ export function OnboardingPage({ availabilityOnly = false }: { availabilityOnly?
    saveQueue.current=saveQueue.current.then(async()=>{
     setSaving(true);setError('')
     try{
-     await request(token,'/availability',{method:'PUT',body:JSON.stringify({timezone,slots:snapshot,reviewed:true})})
+     await request(base,token,'/availability',{method:'PUT',body:JSON.stringify({timezone,slots:snapshot,reviewed:true})})
      if(snapshot.length===selectionRef.current.size&&snapshot.every(slot=>selectionRef.current.has(slot))){clearAvailabilityDraft(userId,start,timezone);setDirty(false)}
-     setData(await request(token));signalTasksChanged()
+     setData(await request(base,token));signalTasksChanged()
     }catch(e){setError(e instanceof Error?e.message:'Unable to save availability. Your draft is kept in this browser.');setRetry(value=>value+1)}
     finally{setSaving(false)}
    })
@@ -124,7 +126,7 @@ export function OnboardingPage({ availabilityOnly = false }: { availabilityOnly?
  const completed=data ? data.steps.filter(s=>data.acknowledgements[s.id]).length+Number(!!data.availability_saved_at) : 0
  return <section style={{'--onboarding-completed-teal':teal,'--onboarding-biotech-gold':gold} as CSSProperties} className={`availability-page onboarding-page${availabilityOnly ? ' profile-availability-matrix' : ''}`}>
   {!availabilityOnly && <h1>{data?.organizationName||'Community'} onboarding</h1>}
-  {!token&&<p><Link to="/users/login?next=%2Fonboarding">Sign in</Link> to start your onboarding.</p>}
+  {!token&&<p><Link to={`/users/login?next=${encodeURIComponent(pathname + hash)}`}>Sign in</Link> to start your onboarding.</p>}
   {error&&<p role="alert">{error}</p>}{message&&<p role="status">{message}</p>}
   {token&&!data&&!error&&<p>{availabilityOnly ? 'Loading availability…' : 'Loading onboarding…'}</p>}
   {data&&!data.enabled&&<p>{availabilityOnly ? <>Open <Link to="/availability">availability scheduling</Link> to enter your times.</> : 'This portal does not have an onboarding flow enabled.'}</p>}

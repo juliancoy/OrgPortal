@@ -40,7 +40,7 @@ export function AppLayout() {
       <main id="main-content" className="portal-main" ref={mainRef} tabIndex={-1}>
         <div className={`portal-container ${isChatRoute ? 'portal-chat-container' : ''}`}>
           {!timebankShell && !embeddedChat && <ExternalBrowserPrompt />}
-          {!embeddedChat && location.pathname !== '/onboarding' && <OnboardingBanner />}
+          {!embeddedChat && !location.pathname.replace(/\/$/, '').endsWith('/onboarding') && <OnboardingBanner />}
           <Suspense fallback={<RouteLoading />}><Outlet /></Suspense>
         </div>
       </main>

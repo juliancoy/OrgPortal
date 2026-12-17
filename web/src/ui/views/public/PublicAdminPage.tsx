@@ -876,6 +876,8 @@ export function PublicAdminPage({ dashboard = false }: { dashboard?: boolean }) 
           {token && membership?.status === 'pending' && <button type="button" className="btn-secondary" onClick={()=>void updateOrganizationMembership(false)}>Cancel join request</button>}
           {membershipStatus && <p role="status">{membershipStatus}</p>}
           {token && <OrganizationFollowButton orgId={org.id} slug={org.slug}/>}
+          {site?.slug && token && <Link className="btn-secondary" to={`/orgs/${encodeURIComponent(site.slug)}/availability`}>Availability polls</Link>}
+          {site?.slug && token && (site.feature_config?.onboarding as {enabled?:boolean} | undefined)?.enabled && <Link className="btn-secondary" to={`/orgs/${encodeURIComponent(site.slug)}/onboarding`}>Member onboarding</Link>}
           {dashboard && <Link className="btn-secondary" to={`/orgs/${encodeURIComponent(org.slug)}`}>Public profile</Link>}
         </div>
       </header>

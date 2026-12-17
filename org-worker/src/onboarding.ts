@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { resolveGroupSite, type GroupSite } from './timebank';
+import type { GroupSite } from './timebank';
+import { resolveOrganizationSite } from './organizationSiteScope';
+import { organizationRole } from './organizationIam';
 import { accountSelection, saveAccountAvailability, type AvailabilityObservation } from './accountAvailability';
 
 export const onboardingSteps = [
@@ -100,21 +102,30 @@ async function finish(db: D1Database, tenant: GroupSite, userId: string) {
   ...taskUpdates(db,tenant,userId),
  ]);
 }
+export async function canStartOrganizationOnboarding(db: D1Database, tenant: GroupSite, user: OnboardingActor) {
+ if (tenant.organization_id && await organizationRole(db, tenant.organization_id, user.id)) return true;
+ return Boolean(await db.prepare('SELECT 1 FROM onboarding_enrollments WHERE group_site_id = ? AND user_id IN (?, ?)')
+  .bind(tenant.id, user.id, user.account_id || user.id).first());
+}
+
 export function onboardingRoutes(getUser: (env: Env, request: Request) => Promise<OnboardingActor>) {
  const app = new Hono<{Bindings:Env}>();
  app.use('*',async(c,next)=>{c.header('Cache-Control','no-store');await next();});
- async function context(env:Env,request:Request) {
-  const user=await getUser(env,request),tenant=await resolveGroupSite(env.DB,request);
+ async function context(env:Env,request:Request,slug?:string) {
+  const user=await getUser(env,request),tenant=await resolveOrganizationSite(env.DB,request,slug);
   const accountId=user.id;
+  if (slug && onboardingEnabled(tenant) && !await canStartOrganizationOnboarding(env.DB, tenant, user)) {
+   throw new HTTPException(403, { message: 'Organization membership or existing enrollment is required.' });
+  }
   const enrollment=await ensureOnboarding(env.DB,tenant,accountId,user.account_id || user.id);
   return {user,accountId,tenant,enrollment};
  }
  app.get('/',async c=>{
-  const {tenant,enrollment}=await context(c.env,c.req.raw);
+  const {tenant,enrollment}=await context(c.env,c.req.raw,c.req.param('organization'));
   return c.json(enrollment ? {enabled:true,organizationName:tenant.name,organizationId:tenant.organization_id,...enrollment,acknowledgements:JSON.parse(enrollment.acknowledgements),steps:stepsFor(tenant).map(step => lifeTech(tenant) && ['constitution','communications','participation'].includes(step.id) ? {...step,description:step.id==='constitution'?'Read the current Constitution and Bylaws and its ratification status.':step.description,href:step.id==='participation'?'/chat?start=org&org=lifetech':'/governance/documents/lifetech-constitution'} : step)} : {enabled:false});
  });
  app.put('/title',async c=>{
-  const {accountId,tenant,enrollment}=await context(c.env,c.req.raw);
+  const {accountId,tenant,enrollment}=await context(c.env,c.req.raw,c.req.param('organization'));
   if(!enrollment)throw new HTTPException(404);
   const body=await c.req.json().catch(()=>null);
   const title=typeof body?.title==='string'?body.title.trim():'';
@@ -123,7 +134,7 @@ export function onboardingRoutes(getUser: (env: Env, request: Request) => Promis
   return c.json({ok:true});
  });
  app.post('/steps/:step',async c=>{
-  const {user,accountId,tenant,enrollment}=await context(c.env,c.req.raw);
+  const {user,accountId,tenant,enrollment}=await context(c.env,c.req.raw,c.req.param('organization'));
   if(!enrollment)throw new HTTPException(404);
   const step=c.req.param('step');
   if(!stepsFor(tenant).some(s=>s.id===step))throw new HTTPException(400,{message:'Unknown onboarding step.'});
@@ -134,7 +145,7 @@ export function onboardingRoutes(getUser: (env: Env, request: Request) => Promis
   return c.json({ok:true});
  });
  app.get('/availability',async c=>{
-  const {accountId,enrollment}=await context(c.env,c.req.raw);
+  const {accountId,enrollment}=await context(c.env,c.req.raw,c.req.param('organization'));
   if(!enrollment)throw new HTTPException(404);
   const timezone=c.req.query('timezone')||'America/New_York';
   const slots=monthSlots(enrollment.start_date,typicalWeekEnd(enrollment.start_date),timezone);
@@ -143,7 +154,7 @@ export function onboardingRoutes(getUser: (env: Env, request: Request) => Promis
   return c.json({start:enrollment.start_date,end:typicalWeekEnd(enrollment.start_date),timezone,slots,selected:selection.slots,suggested_slots:selection.suggested_slots});
  });
  app.put('/availability',async c=>{
-  const {user,accountId,tenant,enrollment}=await context(c.env,c.req.raw);
+  const {user,accountId,tenant,enrollment}=await context(c.env,c.req.raw,c.req.param('organization'));
   if(!enrollment)throw new HTTPException(404);
   const body=await c.req.json().catch(()=>null);
   if(typeof body?.timezone!=='string'||body.reviewed!==true)throw new HTTPException(400,{message:'Review your typical week and confirm your availability.'});

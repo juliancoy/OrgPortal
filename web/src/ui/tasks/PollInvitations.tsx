@@ -3,7 +3,7 @@ import { refreshRuntimeTokenFromSession } from '../../infrastructure/auth/sessio
 import { signalTasksChanged } from './TaskQueue'
 type Person={user_id:string;user_name:string}
 type Invite=Person&{responded:number}
-export function PollInvitations({id,token,closed,onChange}:{id:string;token:string;closed:boolean;onChange:()=>Promise<void>}){
+export function PollInvitations({pollPath,token,closed,onChange}:{pollPath:string;token:string;closed:boolean;onChange:()=>Promise<void>}){
  const [query,setQuery]=useState(''),[people,setPeople]=useState<Person[]>([]),[chosen,setChosen]=useState<Record<string,Person>>({}),[invites,setInvites]=useState<Invite[]>([])
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('')
  const request=useCallback(async(path:string,init:RequestInit={},signal?:AbortSignal)=>{
@@ -14,9 +14,9 @@ export function PollInvitations({id,token,closed,onChange}:{id:string;token:stri
  },[token])
  useEffect(()=>{
   const controller=new AbortController()
-  request(`/availability/${id}/invites`,{},controller.signal).then(data=>setInvites(data.invites)).catch(e=>{if(!controller.signal.aborted)setError(e.message)})
+  request(`${pollPath}/invites`,{},controller.signal).then(data=>setInvites(data.invites)).catch(e=>{if(!controller.signal.aborted)setError(e.message)})
   return()=>controller.abort()
- },[id,request])
+ },[pollPath,request])
  useEffect(()=>{
   const controller=new AbortController()
   const timer=window.setTimeout(()=>{request(`/network/users?limit=40&q=${encodeURIComponent(query.trim())}`,{},controller.signal).then(setPeople).catch(e=>{if(!controller.signal.aborted)setError(e.message)})},250)
@@ -24,7 +24,7 @@ export function PollInvitations({id,token,closed,onChange}:{id:string;token:stri
  },[query,request])
  async function assign(){
   setBusy(true);setError('');setMessage('')
-  try{await request(`/availability/${id}/invites`,{method:'POST',body:JSON.stringify({user_ids:Object.keys(chosen)})});setChosen({});setInvites((await request(`/availability/${id}/invites`)).invites);await onChange();signalTasksChanged();setMessage('Invitations assigned. Each person has a task to save their availability.')}
+  try{await request(`${pollPath}/invites`,{method:'POST',body:JSON.stringify({user_ids:Object.keys(chosen)})});setChosen({});setInvites((await request(`${pollPath}/invites`)).invites);await onChange();signalTasksChanged();setMessage('Invitations assigned. Each person has a task to save their availability.')}
   catch(e){setError(e instanceof Error?e.message:'Unable to invite people.')}
   finally{setBusy(false)}
  }

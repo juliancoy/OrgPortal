@@ -2,7 +2,7 @@ import { parseOrganizationThemes, portalThemeColors, type OrganizationThemeImage
 import {logoAppearanceVariables} from '../../../../shared/logoAppearance'
 import { CmsImage } from '../components/media/CmsImage'
 import { useEffect, useRef, useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
 import Check from 'lucide-react/dist/esm/icons/check.mjs'
 import Copy from 'lucide-react/dist/esm/icons/copy.mjs'
 import Download from 'lucide-react/dist/esm/icons/download.mjs'
@@ -14,11 +14,28 @@ import lifetechBrand from '../../../../shared/lifetechBrand.json'
 import { contrastRatio } from '../../../../shared/brandContrast'
 import './brand-contrast.css'
 import { downloadBrandGuide } from '../utils/downloadBrandGuide'
-import { getGroupSite, type GroupSite } from '../../config/timebankCommunity'
+import { getGroupSite, parseGroupSite, type GroupSite } from '../../config/timebankCommunity'
 
 function assetUrl(value?: string | null) {
   if (!value) return ''
   return value.startsWith('/') ? portalPath(value) : value
+}
+
+export function OrganizationBrandGuide() {
+  const { organization } = useParams()
+  const [result, setResult] = useState<{ organization: string; site: GroupSite | null }>()
+  useEffect(() => {
+    if (!organization) return
+    const controller = new AbortController()
+    fetch(`/api/org/api/portal/sites/${encodeURIComponent(organization)}`, { signal: controller.signal })
+      .then(async response => response.ok ? parseGroupSite(await response.json()) : null)
+      .then(site => { if (!controller.signal.aborted) setResult({ organization, site }) })
+      .catch(() => { if (!controller.signal.aborted) setResult({ organization, site: null }) })
+    return () => controller.abort()
+  }, [organization])
+  if (result?.organization !== organization) return <p role="status">Loading brand guide…</p>
+  if (!result?.site) return <p role="alert">The organization’s brand guide is unavailable.</p>
+  return <TenantBrandingPage tenant={result.site} brandGuidePath={`/orgs/${encodeURIComponent(organization!)}/branding`} />
 }
 
 export function TenantBrandingPage({brandGuidePath='/branding',tenant:organizationTenant,embedded=false,imageryOverride,selectedThemeId,onThemeChange}:{brandGuidePath?:string;tenant?:GroupSite;embedded?:boolean;imageryOverride?:OrganizationThemeImagery;selectedThemeId?:string;onThemeChange?:(id:string)=>void}={}) {

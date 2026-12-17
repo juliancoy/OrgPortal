@@ -198,3 +198,54 @@ test('verified personal identity restores and merges onboarding and uses the sam
   assert.equal((await req(`/availability/${poll.id}`,'PATCH',{closed:true})).status,200);
  }finally{db.sqlite.close()}
 });
+
+test('organization paths reuse existing onboarding, poll responses and tasks across domains', async () => {
+ const db = new TimebankDatabase();
+ try {
+  db.sqlite.exec("ALTER TABLE group_sites ADD COLUMN feature_config TEXT NOT NULL DEFAULT '{}'");
+  db.sqlite.exec('ALTER TABLE group_sites ADD COLUMN slug TEXT; ALTER TABLE group_sites ADD COLUMN organization_id TEXT');
+  for (const migration of ['0042_availability_polls.sql','0046_user_tasks.sql','0047_account_availability.sql','0051_onboarding.sql']) {
+   db.sqlite.exec(readFileSync(new URL(`../migrations/${migration}`, import.meta.url), 'utf8'));
+  }
+  db.sqlite.exec(`UPDATE group_sites SET slug='lifetech', organization_id='life', feature_config='{"onboarding":{"enabled":true}}' WHERE hostname='medtech.social';
+   UPDATE group_sites SET slug='other', organization_id='other' WHERE hostname='codecollective.us';
+   CREATE TABLE organization_memberships(organization_id TEXT,user_id TEXT,role TEXT,status TEXT);
+   INSERT INTO organization_memberships VALUES ('life','new-member','member','active');`);
+  const auth=async(_env:Env,request:Request)=>{
+   const id=request.headers.get('authorization');
+   if(!id)throw new HTTPException(401);
+   return {id};
+  };
+  const app=new Hono<{Bindings:Env}>();
+  const onboarding=onboardingRoutes(auth),availability=availabilityRoutes(auth),tasks=userTaskRoutes(auth);
+  app.route('/onboarding',onboarding).route('/orgs/:organization/onboarding',onboarding)
+     .route('/availability',availability).route('/orgs/:organization/availability',availability)
+     .route('/orgs/:organization/tasks',tasks);
+  const request=(path:string,user?:string,method='GET',body?:unknown,host='orgportal.cc')=>app.fetch(new Request(`https://${host}${path}`,{
+   method,headers:{...(user?{authorization:user}:{}),'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),
+  }),{DB:db.asD1()} as Env);
+  assert.equal((await request('/onboarding/title','existing','PUT',{title:'Engineer'},'medtech.social')).status,200);
+  const scoped='/orgs/lifetech';
+  assert.equal((await request(scoped+'/onboarding')).status,401);
+  assert.equal((await request(scoped+'/onboarding','outsider')).status,403);
+  assert.equal((await request(scoped+'/onboarding','new-member')).status,200);
+  const enrollment=await (await request(scoped+'/onboarding','existing')).json() as {acknowledgements:{selected_title:string}};
+  assert.equal(enrollment.acknowledgements.selected_title,'Engineer');
+  const slots=['2026-12-20T13:00:00.000Z'];
+  const input={title:'Existing poll',timezone:'UTC',slots};
+  assert.equal((await request(scoped+'/availability','outsider','POST',input)).status,403);
+  const created=await request('/availability','existing','POST',input,'medtech.social');
+  assert.equal(created.status,201);
+  const {id}=await created.json() as {id:string};
+  assert.equal((await request(scoped+'/availability/'+id,'existing','PATCH',{closed:false})).status,200);
+  assert.equal((await request(scoped+'/availability/'+id+'/me','invitee','PUT',{slots})).status,200);
+  assert.equal((await request('/orgs/other/availability/'+id)).status,404);
+  assert.equal((await request('/orgs/missing/availability/'+id)).status,404);
+  const poll=await (await request(scoped+'/availability/'+id)).json() as {counts:Record<string,number>};
+  assert.equal(poll.counts[slots[0]],1);
+  const queue=await (await request(scoped+'/tasks','existing')).json() as {tasks:{href:string}[]};
+  assert.equal(queue.tasks[0].href,scoped+'/onboarding#availability');
+ } finally {
+  db.sqlite.close();
+ }
+});
