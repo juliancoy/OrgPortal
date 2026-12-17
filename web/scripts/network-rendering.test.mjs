@@ -1,5 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
 import {curvePoints} from '../src/features/ecosystem/webgpu-renderer.js'
 import {createLabelGrid} from '../src/features/ecosystem/label-layout.js'
 
@@ -27,4 +28,9 @@ test('labels with a received amount reserve the extra line across grid boundarie
  const grid=createLabelGrid(48);grid.add(160,47,125)
  assert.equal(grid.overlaps(165,90,125),true)
  assert.equal(grid.overlaps(165,96,125),false)
+})
+test('centered 3D navigation cannot silently fall through to free fly',async()=>{
+ const source=await readFile(new URL('../src/features/ecosystem/network-webgpu.js',import.meta.url),'utf8')
+ assert.match(source,/moveFourth,\(\)=>\$\('#network-navigation-mode'\)\.value==='centered'/)
+ assert.doesNotMatch(source,/moveFourth,\(\)=>Boolean\(selected\)&&/)
 })

@@ -8,7 +8,7 @@ import {OrganizationMapCanvas,type OrganizationMapMode} from './OrganizationMapC
 import {defaultOrganizationMapView,organizationNodePath,rememberMapView,visitedMapView,type OrganizationMapView} from '../../features/ecosystem/organizationMapNavigation'
 import './organization-ecomap.css'
 import {useOrganizationGrouping} from './OrganizationGrouping'
-import {useOrganizationYear} from '../../features/ecosystem/organizationYear'
+import {defaultOrganizationYear,useOrganizationYear} from '../../features/ecosystem/organizationYear'
 import {supportYears} from '../../features/ecosystem/marylandHigherEducation'
 // Cache only complete, snapshot-consistent neighborhoods, with a short lifetime and memory bound.
 const neighborhoods=new Map<string,{data:MapPage;at:number}>()
@@ -58,7 +58,7 @@ export function OrganizationEcoMap({organization}:{organization:{id:string;name:
   {data&&<>
    <div className="organization-ecomap-summary"><p role="status" aria-live="polite">{updating?(error?'Showing previous connections; update failed.':`Updating connections… ${progress}`):partial?`${error?'Loading stopped.':progress} Showing ${Math.max(0,data.organizations.length-1).toLocaleString()} of ${data.total.toLocaleString()} connected nodes.`:data.total?`All ${data.total.toLocaleString()} connected nodes · ${data.incoming.toLocaleString()} upstream · ${data.outgoing.toLocaleString()} downstream`:fy==='all'?'No documented connected nodes in this snapshot.':fy==='unassigned'?'No connections among records without an assigned year.':`No documented connections for FY${fy}.`}</p><div className="organization-ecomap-legend"><span className="incoming">● Incoming</span><span className="outgoing">● Outgoing</span><span>Dashed: affiliation</span></div></div>
    {!updating&&data.hiddenParent&&<p>Click the selected node to return to {data.hiddenParent.name}. Its incoming link is outside this year filter; navigation keeps your selected year.</p>}
-   <OrganizationMapCanvas yearControl={<>{yearControl}{depthControls}</>} data={data} mode={mode} initialView={initialView} onModeChange={setMode} onSelect={(node:MapNode,view)=>{
+   <OrganizationMapCanvas yearControl={<>{yearControl}{depthControls}</>} data={data} mode={mode} initialView={initialView} onModeChange={setMode} onResetFilters={()=>{const next=new URLSearchParams(params);next.set('fy',defaultOrganizationYear);next.set('parentDepth','1');next.set('childDepth','1');setParams(next,{replace:true,state:location.state})}} onSelect={(node:MapNode,view)=>{
     rememberMapView(location.key,view)
     navigate(`${organizationNodePath(node)}?${new URLSearchParams({fy,parentDepth,childDepth})}`,{state:{organizationMapView:view}})
    }}/>

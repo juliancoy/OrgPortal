@@ -10,6 +10,21 @@ beforeEach(() => {
  vi.resetAllMocks()
  mocks.exec.mockReturnValue({ kill: mocks.kill })
  mocks.read.mockResolvedValue('{"version":"published"}')
+ vi.stubEnv('ORG_API_ORIGIN','http://org-worker.test')
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response('{"authenticated":true}',{status:200})))
+})
+
+it('requires a verified local session for the full graph', async () => {
+ const anonymous=start()
+ anonymous.handle({url:'/graph',method:'GET',headers:{}},anonymous.response,vi.fn())
+ expect(anonymous.response.statusCode).toBe(401)
+ expect(anonymous.response.end).toHaveBeenCalledWith(expect.stringContaining('Authentication required'))
+
+ const authenticated=start()
+ authenticated.handle({url:'/graph',method:'GET',headers:{authorization:'Bearer local-token'}},authenticated.response,vi.fn())
+ await vi.waitFor(()=>expect(authenticated.response.end).toHaveBeenCalled())
+ expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/session$/),{headers:{Authorization:'Bearer local-token'}})
+ expect(authenticated.response.end).not.toHaveBeenCalledWith(expect.stringContaining('Invalid credentials'))
 })
 
 function start() {

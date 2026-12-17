@@ -966,6 +966,10 @@ const productionWorker = {
     const url = new URL(request.url);
     const path = url.pathname;
     if (path.startsWith('/api/ecosystem/')) {
+      if (path === '/api/ecosystem/graph') {
+        const denied = await researchAccess(request, env);
+        if (denied) return denied;
+      }
       return ecosystemResponse(request, publicEvidenceReader(env.ASSETS));
     }
     const tenantHost = isOrgGroupSiteHost(url.hostname, env);

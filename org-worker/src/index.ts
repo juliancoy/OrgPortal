@@ -2724,6 +2724,12 @@ app.get("/admin/me", async (c) => {
   return c.json({ is_admin: isAdmin, is_sysadmin: isAdmin });
 });
 
+app.get("/api/session", async (c) => {
+  const user = await currentUser(c.env, c.req.raw);
+  c.header("Cache-Control", "private, no-store");
+  return c.json({ authenticated: true, user_id: user.id });
+});
+
 // Use the existing portal identity so operators can diagnose MCP before its
 // separate OAuth resource configuration is ready. Never return secret values.
 app.get("/admin/mcp/status", async (c) => {
@@ -5817,7 +5823,7 @@ const privateFollowRoute = /^\/api\/network\/(following\/(events|orgs)|orgs\/[^/
     upstream.pathname = upstream.pathname.replace(/\/network\/replication\/snapshot$/, "") + url.pathname.replace(/^\/api/, "");
     upstream.search = url.search;
     return fetch(upstream.href,{method:request.method,redirect:"manual",
-      headers: (url.pathname.endsWith("/favorite-companies") || url.pathname === "/api/network/search") && request.headers.has("Authorization")
+      headers: url.pathname.endsWith("/favorite-companies") && request.headers.has("Authorization")
         ? {Authorization: request.headers.get("Authorization")!} : undefined});
   }
   if (request.method === "GET" && (url.pathname === "/.well-known/oauth-protected-resource"

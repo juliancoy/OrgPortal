@@ -2811,6 +2811,7 @@ h6 {
   margin: 0;
   font-size: 1rem;
 }
+.search-section-intro{margin:0;font-size:.8rem}
 
 .search-page-list {
   display: grid;
@@ -2819,11 +2820,65 @@ h6 {
 
 .search-page-item {
   display: grid;
-  gap: 3px;
+  grid-template-columns: 36px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px;
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
-  padding: 10px;
+  padding: 7px 8px;
   background: var(--surface-soft);
+}
+.search-result-icon{width:36px;height:36px;object-fit:cover;border-radius:7px;border:1px solid var(--border);background:var(--surface-strong)}
+.search-result-icon.is-person{border-radius:50%}
+.search-result-main{display:grid;gap:1px;min-width:0}
+.search-result-title{font-weight:700;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-result-meta{font-size:.75rem}
+.search-result-description{font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-result-actions{display:flex;align-items:center;gap:6px;font-size:.75rem}
+.search-result-actions button{padding:4px 7px}
+.search-page-org[draggable="true"]{cursor:grab}
+.search-page-org[draggable="true"]:active{cursor:grabbing}
+.search-group-help{margin:0;font-size:.8rem}
+.search-result-group{display:grid;gap:6px;padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.search-group-heading{display:flex;align-items:center;gap:8px;min-width:0}
+.search-group-heading>strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-group-heading>button{margin-left:auto}
+.search-group-members{display:grid;gap:5px}
+.search-group-member{background:var(--surface-strong)}
+.search-group-member.is-group-source{border-color:var(--primary);opacity:.72}
+.search-page-grid.has-fund-workspace{grid-template-columns:minmax(420px,1fr) minmax(0,1.45fr);align-items:start}
+.search-page-grid.has-fund-workspace .search-fund-section{grid-column:2;grid-row:1;position:sticky;top:12px;z-index:2;align-self:start;max-height:calc(100vh - 24px);overflow:auto}
+.search-page-grid.has-fund-workspace #search-orgs{grid-column:1;grid-row:1}
+.search-page-grid.has-fund-workspace #search-events,.search-page-grid.has-fund-workspace #search-people{grid-column:auto;grid-row:2}
+.search-fund-section>p{margin:0}
+.search-fund-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.search-fund-section-heading>div{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:.78rem}
+.search-fund-section-heading button{padding:4px 7px}
+.search-fund-tray{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.search-fund-target{display:grid;align-content:start;gap:6px;min-height:110px;padding:9px;border:1px dashed var(--primary);border-radius:10px;background:var(--surface-soft)}
+.search-fund-target.has-assigned-records{border-style:solid;background:color-mix(in srgb,var(--primary) 9%,var(--surface-soft))}
+.search-fund-target>header{display:grid;gap:2px}
+.search-fund-target>header>a{font-weight:700}
+.search-fund-target>header>span{font-size:.75rem}
+.search-fund-target>p{display:-webkit-box;margin:0;overflow:hidden;font-size:.78rem;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.search-fund-candidates{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.search-fund-candidate{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border:1px solid var(--border-subtle);border-radius:7px;background:var(--surface-strong);font-size:.75rem}
+.search-fund-candidate button{padding:0 3px;border:0;background:transparent}
+.search-fund-picker select{max-width:150px;padding:4px 22px 4px 6px;font-size:.75rem}
+.search-other-organizations{padding-top:4px;border-top:1px solid var(--border-subtle);font-size:.8rem}
+.search-other-organizations summary{cursor:pointer;font-weight:700}
+.search-other-organizations>div{display:grid;gap:5px;margin-top:8px}
+.search-page-grid.has-fund-workspace #search-orgs .search-page-item{grid-template-columns:36px minmax(0,1fr)}
+.search-page-grid.has-fund-workspace #search-orgs .search-result-actions{grid-column:2;justify-content:flex-start;flex-wrap:wrap}
+@media (max-width:900px){
+  .search-page-grid.has-fund-workspace{display:flex;flex-direction:column}
+  .search-page-grid.has-fund-workspace .search-fund-section{position:static;max-height:none;overflow:visible;width:100%;order:-1}
+  .search-page-grid.has-fund-workspace #search-orgs{width:100%}
+}
+@media (max-width:520px){
+  .search-page-item{grid-template-columns:32px minmax(0,1fr)}
+  .search-result-icon{width:32px;height:32px}
+  .search-result-actions{grid-column:2;justify-content:flex-start;flex-wrap:wrap}
 }
 
 .search-page-item:hover {

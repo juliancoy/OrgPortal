@@ -26,17 +26,15 @@ import {
 } from './wallet'
 import { useWallet } from './WalletBoundary'
 import { readPaymentQr, readPaymentRequest } from './paymentRequest'
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Check,
-  Copy,
-  Download,
-  FileKey2,
-  LockKeyhole,
-  Wallet,
-  History,
-} from 'lucide-react'
+import ArrowDownLeft from 'lucide-react/dist/esm/icons/arrow-down-left.mjs'
+import ArrowUpRight from 'lucide-react/dist/esm/icons/arrow-up-right.mjs'
+import Check from 'lucide-react/dist/esm/icons/check.mjs'
+import Copy from 'lucide-react/dist/esm/icons/copy.mjs'
+import Download from 'lucide-react/dist/esm/icons/download.mjs'
+import FileKey2 from 'lucide-react/dist/esm/icons/file-key-2.mjs'
+import LockKeyhole from 'lucide-react/dist/esm/icons/lock-keyhole.mjs'
+import Wallet from 'lucide-react/dist/esm/icons/wallet.mjs'
+import History from 'lucide-react/dist/esm/icons/history.mjs'
 import './wallet.css'
 
 export function PqcoinPayment({ mode }: { mode: 'send' | 'receive' }) {

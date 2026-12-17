@@ -25,7 +25,7 @@ import { assignEdgeCurvature } from './ecosystem-physics.js'
 import { createNetworkLayout } from './network-layout.js'
 import { organizationPreview, edgeBundleDetails, networkPreviewSummaries } from './ecosystem-view.js'
 import { graphRelationships, financialNodeRadius } from './portal-ecosystem.js'
-export function mountEcosystemNetworkGPU(root, {portalPath, renderer: rendererKind = 'webgpu'}) {
+export function mountEcosystemNetworkGPU(root, {portalPath, renderer: rendererKind = 'webgpu', token}) {
 const four=rendererKind==='webgpu4d',spatial=four||rendererKind==='webgpu3d'
 const abort = new AbortController(); let disposed=false, resizeObserver;
 mountNetworkLawDialogs(root,abort.signal)
@@ -62,7 +62,7 @@ let graphRequest,searchRequest,searchTimer,geographyTimer,graphScope={},graphOff
 const requestedNodes=new URL(location.href).searchParams.get('nodes')
 if([...$('#network-node-limit').options].some(option=>option.value===requestedNodes))$('#network-node-limit').value=requestedNodes
 const graphEndpoint=parameters=>portalPath('/api/ecosystem/graph?'+new URLSearchParams(parameters))
-const pageBuffer=createGraphPageBuffer(async(values,signal)=>{const response=await fetch(graphEndpoint(values),{signal,credentials:'omit'}),page=await readEvidenceResponse(response,'Network');if(!response.ok)throw Error(page.error||'Network scope unavailable');return page})
+const pageBuffer=createGraphPageBuffer(async(values,signal)=>{const response=await fetch(graphEndpoint(values),{signal,credentials:'omit',headers:token?{Authorization:`Bearer ${token}`}:{}}),page=await readEvidenceResponse(response,'Network');if(!response.ok)throw Error(page.error||'Network scope unavailable');return page})
 let bufferParameters=null,prefetchTimer=0,prefetchController=null
 abort.signal.addEventListener('abort',()=>{clearTimeout(prefetchTimer);prefetchController?.abort();pageBuffer.dispose()},{once:true})
 function warmNeighborhood(id){
@@ -525,7 +525,7 @@ async function initGPU(){
  canvas=document.createElement('canvas');canvas.style.cssText='width:100%;height:100%;display:block;touch-action:none;cursor:grab';canvas.setAttribute('aria-label',four?'N-dimensional organization relationship network':spatial?'3D WebGPU organization network':rendererKind==='canvas'?'Organization network':'Native WebGPU organization network');canvas.dataset.renderer=rendererKind;host.prepend(canvas)
  if(rendererKind==='canvas') {
   const {createNetworkCanvasWorker}=await import('./canvas-renderer-client.js');renderer=createNetworkCanvasWorker(canvas,recordPaint)
- } else if(spatial){const {createNetworkGPU3D}=await import('./webgpu-3d-renderer.js');renderer=await createNetworkGPU3D(canvas,message=>{if(disposed)return;gpuReady=false;simulation?.stop();status.textContent=(four?'N-D':'3D')+' WebGPU unavailable: '+message},requestRender,four?'N-D':'3D',()=>Number($('#camera-speed').value),moveFourth,()=>Boolean(selected)&&$('#network-navigation-mode').value==='centered')}
+ } else if(spatial){const {createNetworkGPU3D}=await import('./webgpu-3d-renderer.js');renderer=await createNetworkGPU3D(canvas,message=>{if(disposed)return;gpuReady=false;simulation?.stop();status.textContent=(four?'N-D':'3D')+' WebGPU unavailable: '+message},requestRender,four?'N-D':'3D',()=>Number($('#camera-speed').value),moveFourth,()=>$('#network-navigation-mode').value==='centered')}
  else renderer=await createNetworkGPU(canvas,message=>{if(disposed)return;console.error(message);gpuReady=false;simulation?.stop();cancelAnimationFrame(frame);frame=0;status.textContent='WebGPU graphics were lost. Reload to retry, or use the original Graph view.'},recordPaint)
  if(disposed){renderer.dispose();return}canvas.dataset.backend=renderer.backend || rendererKind;gpuReady=true;renderer.setCameraMode?.($('#network-camera-mode').value);$('#network-camera-mode').disabled=!spatial
  const resize=()=>{const width=host.clientWidth,height=host.clientHeight;renderer.resize(width,height);if(spatial){requestRender();return}if(fitted&&!spatial){const nextHeight=view.w/(width/Math.max(1,height));view.y+=(view.h-nextHeight)/2;view.h=nextHeight;requestRender()}}

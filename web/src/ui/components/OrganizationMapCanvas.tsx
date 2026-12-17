@@ -21,7 +21,7 @@ export type OrganizationMapMode='2d'|'3d'
 function savedTitlePlacement(){try{return localStorage.getItem('organization-map-title-placement')==='surface'?'surface':'floating'}catch{return 'floating'}}
 function savedReceivedAmounts(){try{const value=localStorage.getItem('organization-map-show-received');return value===null?undefined:value==='true'}catch{return undefined}}
 function savedHubView(){try{const value=JSON.parse(localStorage.getItem('organization-map-hub-view')||'{}');return {layout:value.layout==='hubs'?'hubs' as const:'radial' as const,hubSpacing:[.8,1,1.5].includes(value.hubSpacing)?Number(value.hubSpacing):1}}catch{return {layout:'radial' as const,hubSpacing:1}}}
-export function OrganizationMapCanvas({data,mode,onModeChange,onSelect,initialView,yearControl}:{yearControl?:ReactNode;initialView:OrganizationMapView;data:MapPage;mode:OrganizationMapMode;onModeChange:(mode:OrganizationMapMode)=>void;onSelect:(node:MapNode,view:OrganizationMapView)=>void}){
+export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onSelect,initialView,yearControl}:{yearControl?:ReactNode;initialView:OrganizationMapView;data:MapPage;mode:OrganizationMapMode;onModeChange:(mode:OrganizationMapMode)=>void;onResetFilters:()=>void;onSelect:(node:MapNode,view:OrganizationMapView)=>void}){
  const [layout,setLayout]=useState<OrganizationMapLayoutStyle>(initialView.layout||savedHubView().layout),[hubSpacing,setHubSpacing]=useState(initialView.hubSpacing||savedHubView().hubSpacing)
  const layoutOptions=useRef({layout,hubSpacing});layoutOptions.current={layout,hubSpacing}
  useEffect(()=>{try{localStorage.setItem('organization-map-hub-view',JSON.stringify({layout,hubSpacing}))}catch{/* Storage may be disabled. */}},[layout,hubSpacing])
@@ -37,7 +37,7 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onSelect,initialVi
  select.current=onSelect
  const [navigation,setNavigation]=useState(initialView.navigation),navigationRef=useRef(navigation),[speed,setSpeed]=useState(initialView.speed),speedRef=useRef(speed)
  navigationRef.current=navigation;speedRef.current=speed
- const [search,setSearch]=useState(''),[status,setStatus]=useState(''),[error,setError]=useState(''),[ready,setReady]=useState(false),[attempt,setAttempt]=useState(0)
+ const [search,setSearch]=useState(''),[status,setStatus]=useState(''),[resetNotice,setResetNotice]=useState(''),[error,setError]=useState(''),[ready,setReady]=useState(false),[attempt,setAttempt]=useState(0)
  const helpId=useId(),[keyboardActive,setKeyboardActive]=useState(false)
  const [fullscreen,setFullscreen]=useState(false),[inspectorCollapsed,setInspectorCollapsed]=useState(false),[hoveredId,setHoveredId]=useState<string|null>(null),[inspectedId,setInspectedId]=useState<string|null>(data.anchor)
  const inspectEnabled=useRef(false);inspectEnabled.current=fullscreen&&!inspectorCollapsed
@@ -253,6 +253,18 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onSelect,initialVi
  useEffect(()=>{replaceData.current?.(data)},[data,layout,hubSpacing])
  useEffect(()=>{recolor.current?.()},[colorScheme,titlePlacement,showReceived])
  const run=(action:()=>void)=>{action();canvas.current?.focus({preventScroll:true})}
+ const resetMap=()=>{
+  try{
+   localStorage.removeItem('organization-map-title-placement')
+   localStorage.removeItem('organization-map-show-received')
+   localStorage.removeItem('organization-map-hub-view')
+  }catch{/* Reset the live map even when browser storage is unavailable. */}
+  setLayout('radial');setHubSpacing(1);setTitlePlacement('floating');setShowReceived(false);setColorScheme('category')
+  setNavigation('orbit');setSpeed(1);setSearch('');setHoveredId(null);setInspectedId(data.anchor);setInspectorCollapsed(false)
+  controls.current?.stopFocus();controls.current?.fit();onResetFilters();onModeChange('2d')
+  setResetNotice('Map settings and view reset to defaults.')
+  canvas.current?.focus({preventScroll:true})
+ }
  return <>
   <div className="organization-ecomap-controls">
    <div className="organization-ecomap-settings">
@@ -269,8 +281,10 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onSelect,initialVi
    <label className="organization-ecomap-find">Find a node<input type="search" maxLength={128} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search all nodes"/></label>
    <div className="organization-ecomap-zoom" role="group" aria-label="Map zoom"><button disabled={!ready} onClick={()=>run(()=>controls.current?.zoom(1/1.5))} aria-label="Zoom in on organization map">+</button><button disabled={!ready} onClick={()=>run(()=>controls.current?.zoom(1.5))} aria-label="Zoom out on organization map">−</button><button disabled={!ready} onClick={()=>run(()=>controls.current?.fit())} aria-label="Fit all connections">Fit</button></div>
    <label className="organization-ecomap-speed">Speed<select aria-label="Navigation speed" value={speed} onChange={event=>setSpeed(Number(event.target.value))}><option value={.25}>0.25×</option><option value={1}>1×</option><option value={3}>3×</option></select></label>
+   <button type="button" className="organization-ecomap-reset" onClick={resetMap}>Reset map</button>
    </div>
   </div>
+  {resetNotice&&<p className="organization-ecomap-reset-status" role="status">{resetNotice}</p>}
   {search.trim()&&<OrganizationNodeSearchResults key={search.trim()} query={search.trim()} ready={ready} onSelect={node=>controls.current?.open(data.organizations.find(existing=>existing.id===node.id)||node)}/>}
   {colorScheme==='volume'?<div className="organization-ecomap-volume-legend" aria-label="Node colors: recorded USD volume, logarithmic black-body scale">
    <span>Node color: recorded USD volume · log scale</span><span className="organization-ecomap-volume-ramp" aria-hidden="true" style={{background:`linear-gradient(to right,${volumeColorStops.join(',')})`}}/><span>$0 → {maxVolume>0?volumeLabel(maxVolume):'no disclosed amounts'}</span><span>Gray: undisclosed · blue outline: selected</span>

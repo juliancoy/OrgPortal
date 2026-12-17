@@ -6,10 +6,12 @@ import markup from '../../features/ecosystem/markup.html?raw'
 import '../../features/ecosystem/network.css'
 import '../../features/ecosystem/network-hierarchy.css'
 import { useNetworkViewport } from '../../features/ecosystem/useNetworkViewport'
+import { useAuth } from '../../app/AppProviders'
 
 type NetworkRenderer = 'canvas' | 'webgpu' | 'webgpu3d' | 'webgpu4d'
 
 export function EcosystemNetworkPage({ renderer = 'canvas' }: { renderer?: NetworkRenderer }) {
+  const { token } = useAuth()
   const spatial = renderer === 'webgpu3d', four = renderer === 'webgpu4d'
   const navigate = useNavigate()
   const practice = new URLSearchParams(useLocation().search).get('practice') === '4d'
@@ -70,10 +72,10 @@ export function EcosystemNetworkPage({ renderer = 'canvas' }: { renderer?: Netwo
     void import('../../features/ecosystem/network-webgpu.js').then(({ mountEcosystemNetworkGPU }) => {
       if (disposed) return
       cleanup = mountEcosystemNetworkGPU(host, {
-        portalPath, renderer,
+        portalPath, renderer, token,
       })
     }).catch(() => { if (!disposed) host.textContent = 'The network could not load. Reload to try again.' })
     return () => { disposed = true; search.current = host.querySelector<HTMLInputElement>('#network-search')?.value || ''; cleanup?.() }
-  }, [renderer, spatial, four, practice])
+  }, [renderer, spatial, four, practice, token])
   return <div ref={root} className="portal-ecosystem eco-page eco-graph-workspace" />
 }

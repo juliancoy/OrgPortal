@@ -59,7 +59,7 @@ export function createNetworkCanvas(canvas) {
     context.save();context.globalAlpha=node.opacity??1;context.beginPath();context.arc(node.x,node.y,node.renderRadius,0,Math.PI*2);context.clip()
     paintSphereTitle(context,node.sphereTitle,node.x,node.y,node.renderRadius*1.65,node.renderRadius*1.3,node.sphereSubtitle);context.restore();surfaceTitles.add(node.id)
    }
-   canvas.dataset.sphereTitles=String(surfaceTitles.size)
+   if('dataset' in canvas)canvas.dataset.sphereTitles=String(surfaceTitles.size)
   },
   hasSurfaceTitle(id){return surfaceTitles.has(id)},
   resize(width, height, pixelRatio = 1) {

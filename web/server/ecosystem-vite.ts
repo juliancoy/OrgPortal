@@ -12,6 +12,19 @@ export function ecosystemApi(): Plugin {
   const readArtifact=packedFiscalMetricReader(createArtifactBuffer(async(key:string)=>{const path=resolve(folder,key);if(!path.startsWith(folder+sep))throw Error('Invalid artifact path');return readFile(path,'utf8')}))
   server.middlewares.use('/api/ecosystem', (req, res, next) => {
    if (!req.url) return next()
+   if (req.url.split('?')[0] === '/graph') {
+    const authorization=typeof req.headers?.authorization==='string'?req.headers.authorization:''
+    if (!authorization) { res.statusCode=401;res.setHeader('Cache-Control','private, no-store');res.end(JSON.stringify({error:'Authentication required'}));return }
+    const origin=(process.env.ORG_API_ORIGIN||'').replace(/\/+$/,'')
+    if (!origin) { res.statusCode=503;res.setHeader('Cache-Control','private, no-store');res.end(JSON.stringify({error:'Authentication verification unavailable'}));return }
+    void fetch(origin+'/api/session',{headers:{Authorization:authorization}}).then(response=>{
+     if (!response.ok) { res.statusCode=response.status===401||response.status===403?401:503;res.setHeader('Cache-Control','private, no-store');res.end(JSON.stringify({error:res.statusCode===401?'Invalid credentials':'Authentication verification unavailable'}));return }
+     serve()
+    }).catch(()=>{res.statusCode=503;res.setHeader('Cache-Control','private, no-store');res.end(JSON.stringify({error:'Authentication verification unavailable'}))})
+    return
+   }
+   serve()
+   function serve() {
    const request = new Request(`http://localhost/api/ecosystem${req.url}`, { method: req.method })
    void ecosystemResponse(request,readArtifact).then(async response => {
     res.statusCode = response.status
@@ -19,6 +32,7 @@ export function ecosystemApi(): Plugin {
     if (response.status === 503) res.setHeader('Retry-After', '3')
     res.end(await response.text())
    }).catch(next)
+   }
   })
  }
  return {

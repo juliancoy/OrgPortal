@@ -19,6 +19,8 @@
 .organization-ecomap-controls .organization-ecomap-find { display:flex; align-items:center; gap:.5rem; flex:1; max-width:32rem; white-space:nowrap; }
 .organization-ecomap-controls .organization-ecomap-speed { display:flex; align-items:center; gap:.4rem; white-space:nowrap; }
 .organization-ecomap-speed select { width:4.5rem; }
+.organization-ecomap-reset { min-height:36px; margin-left:auto; white-space:nowrap; }
+.organization-ecomap-reset-status { font-size:.8rem; color:var(--text-secondary); }
 .organization-ecomap-zoom { display:flex; align-items:center; gap:.3rem; }
 .organization-ecomap-zoom button { min-height:36px; min-width:36px; padding:.35rem .65rem; font-size:.85rem; }
 .organization-ecomap-help { margin:.35rem 0 .5rem; font-size:.8rem; color:var(--text-secondary); }
