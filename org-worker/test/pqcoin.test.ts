@@ -96,11 +96,23 @@ test('QCash Beta metadata preserves the existing currency and chain',async()=>{
 test('hosted gateway uses only its service secret, never browser credentials',async()=>{
  let calls=0
  const app=pqcoinRoutes(async(input,init)=>{
-  assert.equal(new Headers(init?.headers).get('Authorization'),'Bearer isolated-gateway-test-token')
+  const headers = new Headers(init?.headers)
+  assert.equal(headers.get('Authorization'),'Bearer isolated-gateway-test-token')
+  assert.equal(headers.get('CF-Access-Client-Id'),'isolated-access-id')
+  assert.equal(headers.get('CF-Access-Client-Secret'),'isolated-access-secret')
+  assert.equal(init?.redirect,'manual')
   ++calls
   return response(input.endsWith('/network')?network:{address,spendable:'0',immature:'0',nonce:'0',transactions:[]})
  })
- const result=await app.request(url('/accounts/'+address),{headers:{Authorization:'Bearer private-browser-session'}},{...env,QCASH_GATEWAY_TOKEN:'isolated-gateway-test-token'})
+ const result=await app.request(url('/accounts/'+address),{headers:{Authorization:'Bearer private-browser-session','CF-Access-Client-Id':'browser-id','CF-Access-Client-Secret':'browser-secret'}},{...env,QCASH_GATEWAY_TOKEN:'isolated-gateway-test-token',QCASH_ACCESS_CLIENT_ID:'isolated-access-id',QCASH_ACCESS_CLIENT_SECRET:'isolated-access-secret'})
  assert.equal(result.status,200);assert.equal(calls,2)
  assert.equal(JSON.stringify(await result.json()).includes('isolated-gateway-test-token'),false)
+})
+
+test('Access credentials must be paired and may only use HTTPS',async()=>{
+ const app=pqcoinRoutes(async()=>{throw new Error('must not send credentials')})
+ const result=await app.request(url('/network'),{},{...env,QCASH_ACCESS_CLIENT_ID:'isolated-access-id'})
+ assert.equal(result.status,503)
+ const insecure=await app.request(url('/network'),{},{...env,ENV:'development',QCASH_GATEWAY_URL:'http://localhost:29702',QCASH_ACCESS_CLIENT_ID:'isolated-access-id',QCASH_ACCESS_CLIENT_SECRET:'isolated-access-secret'})
+ assert.equal(insecure.status,503)
 })
