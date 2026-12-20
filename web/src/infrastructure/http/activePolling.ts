@@ -1,5 +1,5 @@
-/** Poll only while the page is visible and online. One request at a time. */
-export function startActivePolling(refresh: (signal: AbortSignal) => Promise<void>, intervalMs = 60_000) {
+/** Refresh only while visible and online. A null interval refreshes on activation without a repeating timer. */
+export function startActivePolling(refresh: (signal: AbortSignal) => Promise<void>, intervalMs: number | null = 60_000) {
   let stopped = false
   let timer: ReturnType<typeof setTimeout> | undefined
   let running: AbortController | undefined
@@ -24,7 +24,7 @@ export function startActivePolling(refresh: (signal: AbortSignal) => Promise<voi
       running = undefined
       const delay = wakePending ? Math.max(0, 10_000 - (Date.now() - lastStarted)) : intervalMs
       wakePending = false
-      schedule(delay)
+      if (delay !== null) schedule(delay)
     }
   }
   function wake() {

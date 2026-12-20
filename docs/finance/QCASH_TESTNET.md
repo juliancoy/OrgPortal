@@ -74,7 +74,7 @@ yet; Dena keeps its existing description flow.
 
 ## Node and adapter
 
-`pqcoin-pow` now accepts signed transfers into an in-memory queue of at most 128,
+`qcash` now accepts signed transfers into an in-memory queue of at most 128,
 with one pending transfer per sender. It validates current funds, signature,
 nonce, chain binding and canonical encoding before accepting. Peers pull pending
 transfers over existing hybrid TLS; miners include them in blocks. The development
@@ -88,13 +88,13 @@ submission offers retry of the same signed bytes, not automatic re-signing with 
 new nonce. A reorg may require the sender to resubmit additional transfers after
 an earlier nonce confirms. There is no replacement-by-fee or pending nonce chain.
 
-`pqcoin/tools/wallet_gateway.py` provides a bounded local HTTP adapter over the
+`QCash/tools/wallet_gateway.py` provides a bounded local HTTP adapter over the
 native CLI/TLS client. It holds a node transport identity, not wallet spending keys.
 It defaults to loopback, bounds body size, subprocess timeouts, HTTP connection
 lifetimes and concurrent gateway handlers. It is not a production public gateway.
 Pre-pin its native peer identity before connecting.
 
-The Worker exposes `/api/pqcoin/network`, `/accounts/:address`,
+The Worker exposes `/api/qcash/network`, `/accounts/:address`,
 `/transactions/:id`, and signed-only `POST /transactions`. It pins the configured
 chain, validates/bounds responses, disables caching, rejects redirects and never
 forwards PIdP credentials upstream. Broadcast authorization is the wallet signature;
@@ -105,14 +105,14 @@ remain blocked by the existing primary-only policy.
 ## Try locally
 
 1. Build the sibling native repository with `cmake --preset local` and
-   `cmake --build --preset local --parallel 4` from `pqcoin/`.
+   `cmake --build --preset local --parallel 4` from `QCash/`.
 2. In the local portal's Receive page select **QCash Testnet**, create a wallet,
    retain its encrypted backup/password and copy its public address. Wallet
    creation works while the gateway is unavailable; no balance is invented.
 3. Run from the workspace root:
 
    ```bash
-   python3 pqcoin/tools/run_portal_testnet.py --mine-to YOUR_PUBLIC_WALLET_ADDRESS
+   python3 QCash/tools/run_portal_testnet.py --mine-to YOUR_PUBLIC_WALLET_ADDRESS
    ```
 
    For a Docker-based Worker, bind the gateway to the host's **private Docker
@@ -129,24 +129,24 @@ remain blocked by the existing primary-only policy.
 No production configuration, deployment or D1 migration is performed by this
 feature. Remote configuration requires an HTTPS gateway and the normal portal
 release process. Defaults remain empty in `wrangler.jsonc`. Regenerate config
-types with `wrangler types pqcoin-bindings.d.ts --env-interface
-PqcoinRuntimeBindings --include-runtime false --strict-vars false`.
+types with `wrangler types qcash-bindings.d.ts --env-interface
+QCashRuntimeBindings --include-runtime false --strict-vars false`.
 
 ## Verification and retained data
 
 Run focused browser crypto/payment tests, API adapter tests and type checks:
 
 ```bash
-npm --prefix web test -- src/features/pqcoin/wallet.test.ts src/features/pqcoin/paymentRequest.test.ts src/ui/views/financeUtils.test.ts src/ui/views/paymentCurrency.test.ts --maxWorkers=2
+npm --prefix web test -- src/features/qcash/wallet.test.ts src/features/qcash/paymentRequest.test.ts src/ui/views/financeUtils.test.ts src/ui/views/paymentCurrency.test.ts --maxWorkers=2
 npm --prefix web run typecheck
-(cd org-worker && node --import tsx --test test/pqcoin.test.ts)
+(cd org-worker && node --import tsx --test test/qcash.test.ts)
 npm --prefix org-worker run typecheck
 ```
 
 From the workspace root, with the portal frontend served by local Docker:
 
 ```bash
-python3 pqcoin/tests/wallet_network.py --browser
+python3 QCash/tests/wallet_network.py --browser
 ```
 
 This test uses synthetic keys/accounts on fresh private node homes. It routes the
@@ -160,7 +160,7 @@ verification, wrong-password rejection, receipt downloads, connection loss and
 recovery of a funded recipient wallet after reload. Native checks include
 invalid signatures, insufficient funds, duplicate retransmission, gossip, mining,
 reorganization and confirmed-history reconstruction after restart. Repeat native
-checks with `PQCOIN_POW_BINARY` pointing at the sanitizer binary.
+checks with `QCASH_POW_BINARY` pointing at the sanitizer binary.
 
 The profile-link feature adds a separate, expiring primary-only identity binding
 store (migration 0130, reviewed separately before production). The chain adapter
@@ -168,24 +168,20 @@ itself adds no portal balance database. Wallet session buffers and polling
 state are ephemeral. Backup retention/deletion is controlled by the user on their
 computer. Signed transfers become public chain records retained by participating
 nodes, with no transaction erasure mechanism. Test homes and synthetic encrypted
-backups remain under ignored `pqcoin/.deps/wallet-network-*` for debugging; remove
+backups remain under ignored `QCash/.deps/wallet-network-*` for debugging; remove
 those stopped test directories when no longer needed. Reports under
-`pqcoin/artifacts/pow/wallet-network-report*.json` contain public test addresses,
+`QCash/artifacts/pow/wallet-network-report*.json` contain public test addresses,
 transaction IDs and test-directory paths, never seeds/passwords. A node transport
 key remains in its private home. Do not publish private homes or PEM files.
 
 The chain remains experimental. The existing consensus, resource-growth and
-independent-audit findings in `pqcoin/SECURITY_REVIEW.md` still apply. Prior audit
+independent-audit findings in `QCash/SECURITY_REVIEW.md` still apply. Prior audit
 archives describe their own manifest snapshots, not these later wallet additions.
 
 
-## Rename compatibility
+## Naming and protocol
 
-The product is now **QCash**. New payment links use `currency=QCash`, the canonical
-portal API is `/api/qcash`, and the native executable is `qcash`. Legacy `PQT`
-payment links, `/api/pqcoin` endpoints, `PQCOIN_*` configuration variables and
-`pqcoin-pow` remain compatibility aliases. `QCASH_*` configuration wins when both
-forms are set. Existing transaction domains, chain IDs, key derivation, encrypted
-backup format identifiers and on-disk data do not change. Old gateway network
-labels are normalized at the portal adapter. Internal paths/namespaces retain
-`pqcoin` for compatibility; this is not a new chain or a coin conversion.
+Use **QCash**, `currency=QCash`, the `/api/qcash` endpoint and `QCASH_*`
+settings. The native command is `qcash`. Existing chain IDs, wallet addresses,
+signed transaction domains, encrypted backups and on-disk data retain their
+original protocol identifiers.

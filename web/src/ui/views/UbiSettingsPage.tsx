@@ -1,6 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Header } from '../shell/Header'
-import { Footer } from '../shell/Footer'
 import { useAuth } from '../../app/AppProviders'
 import { refreshRuntimeTokenFromSession } from '../../infrastructure/auth/sessionToken'
 
@@ -225,146 +223,138 @@ export function UbiSettingsPage() {
     ? `Runs every ${parsedIntervalValue} ${form.interval_unit.replace(/s$/, parsedIntervalValue === 1 ? '' : 's')}.`
     : 'Enter a valid interval value.'
 
-  return (
-    <div className="portal-shell">
-      <Header />
-      <main className="portal-main">
-        <div className="portal-container">
-          <section className="portal-hero">
-            <div>
-              <span className="portal-pill">SysAdmin</span>
-              <h1>UBI Settings</h1>
-              <p className="portal-muted">Manage runtime UBI accrual settings for the organization economy.</p>
-              {status && <p className="portal-muted">{status}</p>}
-            </div>
-          </section>
+  return (<>
+    <section className="portal-hero">
+      <div>
+        <span className="portal-pill">SysAdmin</span>
+        <h1>UBI Settings</h1>
+        <p className="portal-muted">Manage runtime UBI accrual settings for the organization economy.</p>
+        {status && <p className="portal-muted">{status}</p>}
+      </div>
+    </section>
 
-          <section className="portal-section">
-            <form className="portal-card portal-form" onSubmit={saveSettings}>
-              <h2>Runtime configuration</h2>
-              <label>
-                Payout interval
-                <p className="portal-muted" style={{ marginTop: 4, marginBottom: 8 }}>
-                  How often UBI is distributed.
-                </p>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-                  <button
-                    type="button"
-                    className="secondary"
-                    onClick={() => {
-                      setForm({ ...form, interval_value: '1', interval_unit: 'hours' })
-                      setIntervalError(null)
-                    }}
-                  >
-                    Hourly
-                  </button>
-                  <button
-                    type="button"
-                    className="secondary"
-                    onClick={() => {
-                      setForm({ ...form, interval_value: '1', interval_unit: 'days' })
-                      setIntervalError(null)
-                    }}
-                  >
-                    Daily
-                  </button>
-                  <button
-                    type="button"
-                    className="secondary"
-                    onClick={() => {
-                      setForm({ ...form, interval_value: '1', interval_unit: 'weeks' })
-                      setIntervalError(null)
-                    }}
-                  >
-                    Weekly
-                  </button>
-                </div>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <input
-                    type="number"
-                    min={intervalLimits.min}
-                    max={intervalLimits.max}
-                    step={intervalLimits.step}
-                    value={form.interval_value}
-                    onChange={(event) => {
-                      setForm({ ...form, interval_value: event.target.value })
-                      setIntervalError(null)
-                    }}
-                    style={{ flex: 1 }}
-                    aria-label="Interval value"
-                  />
-                  <select
-                    value={form.interval_unit}
-                    onChange={(event) => {
-                      setForm({
-                        ...form,
-                        interval_unit: event.target.value as UbiSettingsFormState['interval_unit'],
-                      })
-                      setIntervalError(null)
-                    }}
-                    aria-label="Interval unit"
-                  >
-                    <option value="seconds">Seconds</option>
-                    <option value="hours">Hours</option>
-                    <option value="days">Days</option>
-                    <option value="weeks">Weeks</option>
-                  </select>
-                </div>
-              </label>
-              <p className="portal-muted" style={{ marginTop: -4, marginBottom: 4 }}>
-                Allowed for {form.interval_unit}: {intervalLimits.min} to {intervalLimits.max}. {intervalSummary}
-              </p>
-              <p className="portal-muted" style={{ marginTop: 0 }}>
-                Internal storage: {intervalPreviewSeconds} seconds.
-              </p>
-              {intervalError && (
-                <p role="alert" style={{ color: '#9f1239', marginTop: 0, marginBottom: 8 }}>
-                  {intervalError}
-                </p>
-              )}
-              <label>
-                Annual amount
-                <input
-                  type="number"
-                  min="0"
-                  step="0.000001"
-                  value={form.dena_annual}
-                  onChange={(event) => setForm({ ...form, dena_annual: event.target.value })}
-                />
-              </label>
-              <label>
-                Precision
-                <input
-                  type="number"
-                  min="0"
-                  max="12"
-                  step="1"
-                  value={form.dena_precision}
-                  onChange={(event) => setForm({ ...form, dena_precision: event.target.value })}
-                />
-              </label>
-              <label>
-                Entity types (comma-separated)
-                <input
-                  value={form.entity_types}
-                  onChange={(event) => setForm({ ...form, entity_types: event.target.value })}
-                />
-              </label>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button type="submit" disabled={isSaving}>
-                  {isSaving ? 'Saving...' : 'Save UBI settings'}
-                </button>
-                <button type="button" className="secondary" onClick={loadSettings} disabled={isLoading || isSaving}>
-                  {isLoading ? 'Refreshing...' : 'Refresh'}
-                </button>
-              </div>
-              {settings && <p className="portal-muted">Updated by: {settings.updated_by ?? '—'}</p>}
-              {settings && <p className="portal-muted">Updated at: {formatDateTime(settings.updated_at)}</p>}
-            </form>
-          </section>
+    <section className="portal-section">
+      <form className="portal-card portal-form" onSubmit={saveSettings}>
+        <h2>Runtime configuration</h2>
+        <label>
+          Payout interval
+          <p className="portal-muted" style={{ marginTop: 4, marginBottom: 8 }}>
+            How often UBI is distributed.
+          </p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                setForm({ ...form, interval_value: '1', interval_unit: 'hours' })
+                setIntervalError(null)
+              }}
+            >
+              Hourly
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                setForm({ ...form, interval_value: '1', interval_unit: 'days' })
+                setIntervalError(null)
+              }}
+            >
+              Daily
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                setForm({ ...form, interval_value: '1', interval_unit: 'weeks' })
+                setIntervalError(null)
+              }}
+            >
+              Weekly
+            </button>
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input
+              type="number"
+              min={intervalLimits.min}
+              max={intervalLimits.max}
+              step={intervalLimits.step}
+              value={form.interval_value}
+              onChange={(event) => {
+                setForm({ ...form, interval_value: event.target.value })
+                setIntervalError(null)
+              }}
+              style={{ flex: 1 }}
+              aria-label="Interval value"
+            />
+            <select
+              value={form.interval_unit}
+              onChange={(event) => {
+                setForm({
+                  ...form,
+                  interval_unit: event.target.value as UbiSettingsFormState['interval_unit'],
+                })
+                setIntervalError(null)
+              }}
+              aria-label="Interval unit"
+            >
+              <option value="seconds">Seconds</option>
+              <option value="hours">Hours</option>
+              <option value="days">Days</option>
+              <option value="weeks">Weeks</option>
+            </select>
+          </div>
+        </label>
+        <p className="portal-muted" style={{ marginTop: -4, marginBottom: 4 }}>
+          Allowed for {form.interval_unit}: {intervalLimits.min} to {intervalLimits.max}. {intervalSummary}
+        </p>
+        <p className="portal-muted" style={{ marginTop: 0 }}>
+          Internal storage: {intervalPreviewSeconds} seconds.
+        </p>
+        {intervalError && (
+          <p role="alert" style={{ color: '#9f1239', marginTop: 0, marginBottom: 8 }}>
+            {intervalError}
+          </p>
+        )}
+        <label>
+          Annual amount
+          <input
+            type="number"
+            min="0"
+            step="0.000001"
+            value={form.dena_annual}
+            onChange={(event) => setForm({ ...form, dena_annual: event.target.value })}
+          />
+        </label>
+        <label>
+          Precision
+          <input
+            type="number"
+            min="0"
+            max="12"
+            step="1"
+            value={form.dena_precision}
+            onChange={(event) => setForm({ ...form, dena_precision: event.target.value })}
+          />
+        </label>
+        <label>
+          Entity types (comma-separated)
+          <input
+            value={form.entity_types}
+            onChange={(event) => setForm({ ...form, entity_types: event.target.value })}
+          />
+        </label>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button type="submit" disabled={isSaving}>
+            {isSaving ? 'Saving...' : 'Save UBI settings'}
+          </button>
+          <button type="button" className="secondary" onClick={loadSettings} disabled={isLoading || isSaving}>
+            {isLoading ? 'Refreshing...' : 'Refresh'}
+          </button>
         </div>
-      </main>
-      <Footer />
-    </div>
-  )
+        {settings && <p className="portal-muted">Updated by: {settings.updated_by ?? '—'}</p>}
+        {settings && <p className="portal-muted">Updated at: {formatDateTime(settings.updated_at)}</p>}
+      </form>
+    </section>
+  </>)
 }

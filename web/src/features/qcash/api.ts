@@ -2,8 +2,10 @@ export type Network = { currency: 'QCash'; name: string; chainId: string; height
 export type Transaction = { id: string; status: 'pending' | 'confirmed' | 'unknown'; confirmations: number; sender: string; recipient: string; amount: string; fee: string }
 export type Account = { address: string; spendable: string; immature: string; nonce: string; transactions: Transaction[] }
 const base = '/api/org/api/qcash'
-export async function pqcoinFetch<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(base + path, { ...options, cache: 'no-store', signal: AbortSignal.timeout(15000) })
+export async function qcashFetch<T>(path: string, options?: RequestInit): Promise<T> {
+  const timeout = AbortSignal.timeout(15_000)
+  const signal = options?.signal ? AbortSignal.any([timeout, options.signal]) : timeout
+  const response = await fetch(base + path, { ...options, cache: 'no-store', signal })
   const body = await response.json().catch(() => null)
   if (!response.ok) throw new Error(body?.error || 'The testnet is unavailable.')
   return body as T

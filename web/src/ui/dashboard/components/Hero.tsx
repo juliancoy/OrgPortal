@@ -5,14 +5,16 @@ export function Hero(props: { cityState: string; name: string; topics: string[] 
         className="serif"
         style={{
           margin: 0,
-          fontSize: 52,
+          fontSize: 'clamp(1.75rem, 8vw, 3.25rem)',
+          overflowWrap: 'anywhere',
+          textWrap: 'balance',
           lineHeight: 1.05,
           fontWeight: 800,
           color: 'var(--text-primary)',
           marginBottom: 16,
         }}
       >
-        Your Voice for {props.cityState}.
+        Your Voice for {props.cityState}
       </h1>
       <p
         className="sans"

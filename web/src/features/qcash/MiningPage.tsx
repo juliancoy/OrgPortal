@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { pqcoinFetch, type Network } from './api'
+import { qcashFetch, type Network } from './api'
 import { conventionalMiningCommand, minerSource, miningBuildCommands, validRewardAddress } from './mining'
 
 const codeStyle = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const
@@ -14,7 +14,7 @@ export function MiningPage() {
   useEffect(() => {
     let active = true
     setChecking(true); setError(''); setNetwork(null)
-    void pqcoinFetch<Network>('/network').then(value => {
+    void qcashFetch<Network>('/network').then(value => {
       if (value.currency !== 'QCash' || !value.experimental || !/^[0-9a-f]{64}$/.test(value.chainId)) throw new Error('Unsupported mining network.')
       if (active) setNetwork(value)
     }).catch(() => { if (active) setError('The portal testnet is unavailable. Local mining instructions and source remain available.') })

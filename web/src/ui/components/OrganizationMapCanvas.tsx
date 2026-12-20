@@ -21,7 +21,7 @@ export type OrganizationMapMode='2d'|'3d'
 function savedTitlePlacement(){try{return localStorage.getItem('organization-map-title-placement')==='surface'?'surface':'floating'}catch{return 'floating'}}
 function savedReceivedAmounts(){try{const value=localStorage.getItem('organization-map-show-received');return value===null?undefined:value==='true'}catch{return undefined}}
 function savedHubView(){try{const value=JSON.parse(localStorage.getItem('organization-map-hub-view')||'{}');return {layout:value.layout==='hubs'?'hubs' as const:'radial' as const,hubSpacing:[.8,1,1.5].includes(value.hubSpacing)?Number(value.hubSpacing):1}}catch{return {layout:'radial' as const,hubSpacing:1}}}
-export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onSelect,initialView,yearControl}:{yearControl?:ReactNode;initialView:OrganizationMapView;data:MapPage;mode:OrganizationMapMode;onModeChange:(mode:OrganizationMapMode)=>void;onResetFilters:()=>void;onSelect:(node:MapNode,view:OrganizationMapView)=>void}){
+export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onSelect,initialView,yearControl,depthControls}:{yearControl?:ReactNode;depthControls?:ReactNode;initialView:OrganizationMapView;data:MapPage;mode:OrganizationMapMode;onModeChange:(mode:OrganizationMapMode)=>void;onResetFilters:()=>void;onSelect:(node:MapNode,view:OrganizationMapView)=>void}){
  const [layout,setLayout]=useState<OrganizationMapLayoutStyle>(initialView.layout||savedHubView().layout),[hubSpacing,setHubSpacing]=useState(initialView.hubSpacing||savedHubView().hubSpacing)
  const layoutOptions=useRef({layout,hubSpacing});layoutOptions.current={layout,hubSpacing}
  useEffect(()=>{try{localStorage.setItem('organization-map-hub-view',JSON.stringify({layout,hubSpacing}))}catch{/* Storage may be disabled. */}},[layout,hubSpacing])
@@ -38,6 +38,8 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onS
  const [navigation,setNavigation]=useState(initialView.navigation),navigationRef=useRef(navigation),[speed,setSpeed]=useState(initialView.speed),speedRef=useRef(speed)
  navigationRef.current=navigation;speedRef.current=speed
  const [search,setSearch]=useState(''),[status,setStatus]=useState(''),[resetNotice,setResetNotice]=useState(''),[error,setError]=useState(''),[ready,setReady]=useState(false),[attempt,setAttempt]=useState(0)
+ const [usedFallback,setUsedFallback]=useState(false)
+ const changeMode=useRef(onModeChange);changeMode.current=onModeChange
  const helpId=useId(),[keyboardActive,setKeyboardActive]=useState(false)
  const [fullscreen,setFullscreen]=useState(false),[inspectorCollapsed,setInspectorCollapsed]=useState(false),[hoveredId,setHoveredId]=useState<string|null>(null),[inspectedId,setInspectedId]=useState<string|null>(data.anchor)
  const inspectEnabled=useRef(false);inspectEnabled.current=fullscreen&&!inspectorCollapsed
@@ -71,6 +73,12 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onS
   let transition:{started:number;from:{x:number;y:number;z:number;opacity:number}[];to:typeof nodes;viewFrom:CanvasView;viewTo:CanvasView|null}|null=null
   layer.replaceChildren();setError('');setReady(false);setKeyboardActive(false);setStatus('Arranging connections…')
   const failed=(message:string)=>{if(abort.signal.aborted)return;initialized=false;setError(message);setStatus('');setReady(false);layoutAbort?.abort();abort.abort();observer?.disconnect();cancelAnimationFrame(frame);layer.replaceChildren();delete surface.dataset.ready;surface.blur();controls.current=null;gpu?.dispose();gpu=undefined;planar?.dispose();planar=undefined}
+  const fallbackTo2D=(message:string)=>{
+   if(abort.signal.aborted)return
+   failed(message)
+   setUsedFallback(true)
+   changeMode.current('2d')
+  }
   const draw=()=>{
    frame=0;if(abort.signal.aborted||!initialized||width<=1||height<=1)return
    if(transition){
@@ -109,7 +117,7 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onS
      // anchor's label. Try above the marker before yielding to nearby leaves.
      const above=spatial?y-labelHeight-20:(node.y-view.y)*height/view.h-node.renderRadius*scale-labelHeight-8
      if(!onCircle&&(node.hubChildren||!spatial)&&above>=0&&!overlaps(above))y=above
-     else if(spatial)continue
+     else if(spatial||width<=600)continue
     }
     grid.add(x,y,labelWidth)
     rects.push({x,y:y+(onCircle?0:labelHeight/2),w:labelWidth,h:labelHeight})
@@ -153,7 +161,7 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onS
    transition={started:performance.now(),from:nodes.map(n=>({x:n.x,y:n.y,z:n.z,opacity:n.opacity})),to:targets,viewFrom:{...view},viewTo:refit?fitView(targets):recenter?{...view,x:-view.w/2,y:-view.h/2}:null}
    surface.dataset.transitioning='true';surface.dataset.anchor=next.anchor||'';dirty=true;if(recenter)setSearch('')
    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
-   if(gpu&&refit){const previous=gpu.cameraView();gpu.fit(targets);const fitted=gpu.cameraView(),ratio=Math.hypot(...fitted.offset)/Math.max(1,Math.hypot(...previous.offset));gpu.restoreCameraView({...fitted,offset:previous.offset.map(v=>v*ratio) as [number,number,number],up:previous.up},targets.find(n=>n.id===next.anchor)!)}
+   if(gpu&&refit){const previous=gpu.cameraView();gpu.fit(targets,targets.find(node=>node.id===next.anchor));const fitted=gpu.cameraView(),ratio=Math.hypot(...fitted.offset)/Math.max(1,Math.hypot(...previous.offset));gpu.restoreCameraView({...fitted,offset:previous.offset.map(v=>v*ratio) as [number,number,number],up:previous.up},targets.find(n=>n.id===next.anchor)!)}
    if(gpu&&recenter)gpu.focus(targets.find(node=>node.id===next.anchor)!,reduced)
    if(reduced){finishTransition();if(recenter){view.x=-view.w/2;view.y=-view.h/2}}
    schedule()
@@ -166,14 +174,14 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onS
    void loadOrganizationMapLayout(next,mode,task.signal,options).then(targets=>{
     if(abort.signal.aborted||task.signal.aborted)return
     layoutPending=false;delete surface.dataset.layoutPending;applyLayout(next,targets,refit)
-    starting??=start().catch(reason=>failed(reason instanceof Error?reason.message:'The map could not start.'))
+    starting??=start().catch(reason=>(spatial?fallbackTo2D:failed)(reason instanceof Error?reason.message:'The map could not start.'))
    }).catch(reason=>{if(!abort.signal.aborted&&!task.signal.aborted)failed(reason instanceof Error?reason.message:'The layout could not start.')})
   }
   replaceData.current=requestLayout
   const fit=()=>{
    finishTransition()
    selected=data.anchor!;dirty=true
-   if(gpu){gpu.fit(nodes);gpu.focus(byId.get(data.anchor!)!,true)}
+   if(gpu)gpu.fit(nodes,byId.get(data.anchor!))
    else view=fitView(nodes)
    schedule()
   }
@@ -216,7 +224,7 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onS
   }
   const start=async()=>{
    // The embedded neighborhood uses the shared renderer's broadly supported WebGL2 backend.
-   if(spatial){const {createNetworkGPU3D}=await import('../../features/ecosystem/webgpu-3d-renderer.js');if(abort.signal.aborted)return;const result=await createNetworkGPU3D(surface,failed,schedule,'3D',()=>speedRef.current,undefined,()=>navigationRef.current==='orbit',{forceWebGL:true,adaptiveDetail:true});if(abort.signal.aborted){result.dispose();return}gpu=result;surface.dataset.backend=gpu.backend}
+   if(spatial){const {createNetworkGPU3D}=await import('../../features/ecosystem/webgpu-3d-renderer.js');if(abort.signal.aborted)return;const result=await createNetworkGPU3D(surface,fallbackTo2D,schedule,'3D',()=>speedRef.current,undefined,()=>navigationRef.current==='orbit',{forceWebGL:true,adaptiveDetail:true});if(abort.signal.aborted){result.dispose();return}gpu=result;surface.dataset.backend=gpu.backend}
    else{planar=createNetworkCanvas(surface);surface.dataset.backend='canvas';bindPlanarNavigation(surface,{zoom:factor=>zoom(1/factor),pan:(x,y)=>{finishTransition();view.x+=x*view.w;view.y+=y*view.h;schedule()},speed:()=>speedRef.current},abort.signal)}
    // The renderer owns 3D pointer/keyboard movement; this layer only selects nodes.
    surface.addEventListener('pointerdown',down,{signal:abort.signal});surface.addEventListener('pointermove',move,{signal:abort.signal});surface.addEventListener('pointerup',up,{signal:abort.signal});surface.addEventListener('pointercancel',cancel,{signal:abort.signal});surface.addEventListener('lostpointercapture',cancel,{signal:abort.signal})
@@ -262,6 +270,7 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onS
   setLayout('radial');setHubSpacing(1);setTitlePlacement('floating');setShowReceived(false);setColorScheme('category')
   setNavigation('orbit');setSpeed(1);setSearch('');setHoveredId(null);setInspectedId(data.anchor);setInspectorCollapsed(false)
   controls.current?.stopFocus();controls.current?.fit();onResetFilters();onModeChange('2d')
+  setUsedFallback(false)
   setResetNotice('Map settings and view reset to defaults.')
   canvas.current?.focus({preventScroll:true})
  }
@@ -269,21 +278,27 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onS
   <div className="organization-ecomap-controls">
    <div className="organization-ecomap-settings">
    {yearControl}
-   <label>Map mode<select aria-label="Map mode" ref={modeSelect} value={mode} onChange={event=>onModeChange(event.target.value as OrganizationMapMode)}><option value="2d">2D</option><option value="3d">3D</option></select></label>
+   <label>Map mode<select aria-label="Map mode" ref={modeSelect} value={mode} onChange={event=>{setUsedFallback(false);onModeChange(event.target.value as OrganizationMapMode)}}><option value="2d">2D</option><option value="3d">3D</option></select></label>
+   </div>
+   <details className="organization-ecomap-settings-panel"><summary>Map settings</summary>
+   <div className="organization-ecomap-settings">
+   {depthControls}
    <label>Layout<select aria-label="Map layout" value={layout} onChange={event=>setLayout(event.target.value as OrganizationMapLayoutStyle)}><option value="radial">Radial</option><option value="hubs">Hub particles</option></select></label>
    {layout==='hubs'&&<label>Hub spacing<select aria-label="Hub spacing" value={hubSpacing} onChange={event=>setHubSpacing(Number(event.target.value))}><option value={.8}>Compact</option><option value={1}>Balanced</option><option value={1.5}>Spread out</option></select></label>}
    <label>Color by<select aria-label="Color by" value={colorScheme} onChange={event=>setColorScheme(event.target.value as OrganizationMapColorScheme)}><option value="category">Category</option><option value="volume">Dollar volume</option></select></label>
    <label>Titles<select aria-label="Title placement" value={titlePlacement} onChange={event=>{const value=event.target.value as 'floating'|'surface';setTitlePlacement(value);try{localStorage.setItem('organization-map-title-placement',value)}catch{/* Storage may be disabled. */}}}><option value="floating">Floating labels</option><option value="surface">{mode==='2d'?'On circles':'On spheres'}</option></select></label>
    <label>Amounts USD<select aria-label="Node amounts" value={showReceived?'show':'hide'} onChange={event=>{const value=event.target.value==='show';setShowReceived(value);try{localStorage.setItem('organization-map-show-received',String(value))}catch{/* Storage may be disabled. */}}}><option value="hide">Hidden</option><option value="show">Show amounts</option></select></label>
    {mode==='3d'&&<label>Navigation<select aria-label="Navigation" value={navigation} onChange={event=>{setNavigation(event.target.value as 'orbit'|'fly');controls.current?.stopFocus();canvas.current?.focus({preventScroll:true})}}><option value="orbit">Orbit selection</option><option value="fly">Free fly</option></select></label>}
+   <label className="organization-ecomap-speed">Speed<select aria-label="Navigation speed" value={speed} onChange={event=>setSpeed(Number(event.target.value))}><option value={.25}>0.25×</option><option value={1}>1×</option><option value={3}>3×</option></select></label>
    </div>
+   </details>
    <div className="organization-ecomap-actions">
    <label className="organization-ecomap-find">Find a node<input type="search" maxLength={128} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search all nodes"/></label>
    <div className="organization-ecomap-zoom" role="group" aria-label="Map zoom"><button disabled={!ready} onClick={()=>run(()=>controls.current?.zoom(1/1.5))} aria-label="Zoom in on organization map">+</button><button disabled={!ready} onClick={()=>run(()=>controls.current?.zoom(1.5))} aria-label="Zoom out on organization map">−</button><button disabled={!ready} onClick={()=>run(()=>controls.current?.fit())} aria-label="Fit all connections">Fit</button></div>
-   <label className="organization-ecomap-speed">Speed<select aria-label="Navigation speed" value={speed} onChange={event=>setSpeed(Number(event.target.value))}><option value={.25}>0.25×</option><option value={1}>1×</option><option value={3}>3×</option></select></label>
    <button type="button" className="organization-ecomap-reset" onClick={resetMap}>Reset map</button>
    </div>
   </div>
+  {usedFallback&&<p className="organization-ecomap-fallback" role="status">3D graphics are unavailable. Showing the 2D map.</p>}
   {resetNotice&&<p className="organization-ecomap-reset-status" role="status">{resetNotice}</p>}
   {search.trim()&&<OrganizationNodeSearchResults key={search.trim()} query={search.trim()} ready={ready} onSelect={node=>controls.current?.open(data.organizations.find(existing=>existing.id===node.id)||node)}/>}
   {colorScheme==='volume'?<div className="organization-ecomap-volume-legend" aria-label="Node colors: recorded USD volume, logarithmic black-body scale">
@@ -295,6 +310,7 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onS
   {error&&<p role="alert">{error} <button onClick={()=>setAttempt(n=>n+1)}>Retry layout</button> {mode==='3d'&&<button onClick={()=>onModeChange('2d')}>Use 2D map</button>}</p>}
   {showReceived&&<p className="organization-ecomap-note">Neighbor labels show payments with the selected organization only: ↑ paid to it · ↓ received from it. The center shows its total. Amounts follow the fiscal year, include signed adjustments and exclude awards and commitments. Compact labels are rounded; * marks incomplete amounts. The inspector shows exact relationship amounts and separate organization-wide totals.</p>}
   <details className="organization-ecomap-help"><summary>Map help<span>{keyboardActive?'Keyboard active · Esc to release':'Navigation & reading the map'}</span></summary>
+   <p>Dashed arrows show documented affiliations, including parent agencies, and may appear in year-filtered views. Dollar-volume sizing and coloring include consolidated department transfers and exclude internal transfers. Solid lines group records in one direction.</p>
    <p>Click a node to open its page. Click the selected node to open its largest incoming parent by recorded USD volume. Parent and child levels follow upstream and downstream arrows, up to three connections away. In fullscreen, hover a node to inspect it. Keep details pins it; × clears the inspected selection, and › minimizes the inspector.</p>
   <p id={helpId} className="organization-ecomap-keyboard-help">{keyboardActive?'Keyboard navigation active. ':'Click or Tab into the map to navigate. '}{mode==='2d'?'W/S zoom · A/D pan left/right · E/Q pan up/down. Drag to pan.':navigation==='orbit'?'W/S zoom · A/D orbit left/right · E/Q orbit up/down. Drag to orbit.':'W/S forward/back · A/D left/right · E/Q up/down. Drag to look.'} Scroll to zoom. Shift: faster · Ctrl: slower · Esc: release keyboard.</p>
   <p className="organization-ecomap-note">Node size: recorded USD volume · logarithmic scale. {layout==='hubs'?'Branch springs and repulsion separate hubs; the particles settle after each layout change.':'Larger volumes are pulled closer to the center.'} Zero or undisclosed amounts use the smallest marker. Blue outline: selected organization.{titlePlacement==='surface'&&' Titles are centered on circles in 2D and drawn on sphere surfaces in 3D. Find a node searches the full directory, including universities and nodes outside this view.'} Gold neighbor amounts show cash exchanged with the selected organization (K: thousand, M: million, B: billion, T: trillion). Organization-wide volume controls size and color. Missing amounts are unavailable.</p>

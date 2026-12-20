@@ -4,10 +4,10 @@ import { Hono } from 'hono'
 import { readFileSync } from 'node:fs'
 import { qcashWalletRoutes } from '../src/qcashWalletLinks'
 import { HTTPException } from 'hono/http-exception'
-import { pqcoinRoutes } from '../src/pqcoin'
+import { qcashRoutes } from '../src/qcash'
 const app=new Hono()
-const env={PQCOIN_CHAIN_ID:process.env.QCASH_CHAIN_ID || process.env.PQCOIN_CHAIN_ID || '',PQCOIN_GATEWAY_URL:process.env.QCASH_GATEWAY_URL || process.env.PQCOIN_GATEWAY_URL || '',ENV:'development',QCASH_GATEWAY_TOKEN:process.env.QCASH_GATEWAY_TOKEN || ''}
-const port=Number(process.env.PQCOIN_ADAPTER_PORT || '29703')
+const env={QCASH_CHAIN_ID:process.env.QCASH_CHAIN_ID || '',QCASH_GATEWAY_URL:process.env.QCASH_GATEWAY_URL || '',ENV:'development',QCASH_GATEWAY_TOKEN:process.env.QCASH_GATEWAY_TOKEN || ''}
+const port=Number(process.env.QCASH_ADAPTER_PORT || '29703')
 const portalOrigin=process.env.QCASH_TEST_PORTAL_ORIGIN || 'http://localhost'
 if(!['localhost','127.0.0.1'].includes(new URL(portalOrigin).hostname))throw new Error('Local portal origin required')
 if(process.env.QCASH_PROFILE_FIXTURE) {
@@ -33,8 +33,7 @@ if(process.env.QCASH_PROFILE_FIXTURE) {
   return {id:user.id}
  }))
 }
-app.route('/api/qcash',pqcoinRoutes())
-app.route('/api/pqcoin',pqcoinRoutes())
+app.route('/api/qcash',qcashRoutes())
 createServer(async(req,res)=>{
  try {
   const parts:Buffer[]=[];let length=0

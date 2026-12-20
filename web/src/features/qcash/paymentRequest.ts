@@ -8,7 +8,7 @@ export function readPaymentRequest(value: string, network: Network) {
   try { url = new URL(value.trim()) } catch { throw new Error('Paste a complete QCash payment link.') }
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.hash) throw new Error('Invalid QCash payment link.')
   const p = url.searchParams
-  if (!['QCash', 'PQT'].includes(p.get('currency') || '')) throw new Error('This is not a QCash payment request.')
+  if (p.get('currency') !== 'QCash') throw new Error('This is not a QCash payment request.')
   const error = validateRequest(url.search, network)
   if (error) throw new Error(error)
   if (!p.has('to') || !p.has('chain')) throw new Error('Payment request needs a recipient and network.')

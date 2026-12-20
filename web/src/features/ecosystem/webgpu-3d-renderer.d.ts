@@ -8,7 +8,7 @@ export type Network3DRenderer={
  render():boolean
  resize(width:number,height:number):void
  project(node:SpatialNode,target?:ProjectedNode):ProjectedNode
- fit(nodes:SpatialNode[]):void
+ fit(nodes:SpatialNode[],anchor?:SpatialNode):void
  focus(node:SpatialNode,immediate?:boolean):void
  stopFocus():void
  zoom(factor:number):void

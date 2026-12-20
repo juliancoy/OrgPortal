@@ -19,7 +19,6 @@ function cacheNeighborhood(handle:string,data:MapPage){
 }
 export function OrganizationEcoMap({organization}:{organization:{id:string;name:string;slug:string}}) {
  const fullscreenHost=useRef<HTMLElement>(null)
- useEffect(()=>{if(fullscreenHost.current)return mountNetworkFullscreen(fullscreenHost.current)},[])
  const {fy,setYear}=useOrganizationYear()
  const [params,setParams]=useSearchParams()
  const level=(key:string)=>/^[123]$/.test(params.get(key)||'')?params.get(key)!:'1'
@@ -44,6 +43,8 @@ export function OrganizationEcoMap({organization}:{organization:{id:string;name:
  const years=[...new Set([2025,...supportYears(organization.id,grouping.group?.members),...(result?.data.fiscalYears||[]),...(/^\d{4}$/.test(fy)?[Number(fy)]:[])])].sort((a,b)=>b-a)
  const updating=Boolean(data&&(result?.slug!==organization.slug||result?.key!==cacheKey||result?.fy!==fy))
  const partial=Boolean(data&&data.nextOffset!==null)
+ const hasMap=Boolean(data?.organizations.some(node=>node.id!==data.anchor))
+ useEffect(()=>{if(hasMap&&fullscreenHost.current)return mountNetworkFullscreen(fullscreenHost.current)},[hasMap])
  const anchor=data?.organizations.find(node=>node.id===data.anchor)
  const name=anchor?.name||organization.name
  const mapPath=mode==='3d'?'/ecosystem/network/3d':'/ecosystem/network'
@@ -51,19 +52,18 @@ export function OrganizationEcoMap({organization}:{organization:{id:string;name:
  const depthControls=<>{(['parentDepth','childDepth'] as const).map(key=><label key={key}>{key==='parentDepth'?'Parent levels':'Child levels'}<select aria-label={key==='parentDepth'?'Parent levels':'Child levels'} value={level(key)} onChange={event=>{const next=new URLSearchParams(params);next.set(key,event.target.value);setParams(next,{state:location.state})}}>{[1,2,3].map(value=><option key={value} value={value}>{value}</option>)}</select></label>)}</>
  const yearControl=<label className="organization-ecomap-year">Fiscal year <select aria-label="Fiscal year" value={fy} onChange={event=>setYear(event.target.value)}><option value="all">All years</option>{years.map(year=><option key={year} value={year}>FY{year}</option>)}<option value="unassigned">Year unavailable</option></select></label>
  return <section ref={fullscreenHost} className="organization-ecomap" aria-label={`EcoMap for ${name}`}>
-  <div className="organization-ecomap-heading"><h2>Relationship EcoMap{anchor&&<> · {anchor.name}</>}</h2>{data&&<Link to={mapUrl}>Open full EcoMap ↗</Link>}</div>
-  {!data&&yearControl}
+  <div className="organization-ecomap-heading"><h2>Relationship EcoMap</h2>{hasMap&&<Link to={mapUrl}>Open full EcoMap ↗</Link>}</div>
+  {!hasMap&&yearControl}
   {error&&<p role="alert">{error} <button onClick={event=>{neighborhoods.delete(cacheKey);setRevision(n=>n+1);event.currentTarget.closest('.organization-ecomap')?.querySelector('canvas')?.focus({preventScroll:true})}}>Retry map</button></p>}
   {!data&&progress&&<p role="status">{progress}</p>}
   {data&&<>
-   <div className="organization-ecomap-summary"><p role="status" aria-live="polite">{updating?(error?'Showing previous connections; update failed.':`Updating connections… ${progress}`):partial?`${error?'Loading stopped.':progress} Showing ${Math.max(0,data.organizations.length-1).toLocaleString()} of ${data.total.toLocaleString()} connected nodes.`:data.total?`All ${data.total.toLocaleString()} connected nodes · ${data.incoming.toLocaleString()} upstream · ${data.outgoing.toLocaleString()} downstream`:fy==='all'?'No documented connected nodes in this snapshot.':fy==='unassigned'?'No connections among records without an assigned year.':`No documented connections for FY${fy}.`}</p><div className="organization-ecomap-legend"><span className="incoming">● Incoming</span><span className="outgoing">● Outgoing</span><span>Dashed: affiliation</span></div></div>
-   {!updating&&data.hiddenParent&&<p>Click the selected node to return to {data.hiddenParent.name}. Its incoming link is outside this year filter; navigation keeps your selected year.</p>}
-   <OrganizationMapCanvas yearControl={<>{yearControl}{depthControls}</>} data={data} mode={mode} initialView={initialView} onModeChange={setMode} onResetFilters={()=>{const next=new URLSearchParams(params);next.set('fy',defaultOrganizationYear);next.set('parentDepth','1');next.set('childDepth','1');setParams(next,{replace:true,state:location.state})}} onSelect={(node:MapNode,view)=>{
+   <div className="organization-ecomap-summary"><p role="status" aria-live="polite">{updating?(error?'Showing previous connections; update failed.':`Updating connections… ${progress}`):partial?`${error?'Loading stopped.':progress} Showing ${Math.max(0,data.organizations.length-1).toLocaleString()} of ${data.total.toLocaleString()} connected nodes.`:data.total?`All ${data.total.toLocaleString()} connected nodes · ${data.incoming.toLocaleString()} upstream · ${data.outgoing.toLocaleString()} downstream`:fy==='all'?'No documented connected nodes in this snapshot.':fy==='unassigned'?'No connections among records without an assigned year.':`No documented connections for FY${fy}.`}</p>{hasMap?<div className="organization-ecomap-legend"><span className="incoming">● Incoming</span><span className="outgoing">● Outgoing</span><span>Dashed: affiliation</span></div>:!updating&&fy!=='all'&&<button type="button" onClick={()=>setYear('all')}>Show all years</button>}</div>
+   {!updating&&!hasMap&&data.hiddenParent&&<p><Link to={`${organizationNodePath(data.hiddenParent)}?${new URLSearchParams({fy,parentDepth,childDepth})}`}>View parent organization {data.hiddenParent.name}</Link></p>}
+   {!updating&&hasMap&&data.hiddenParent&&<p>Click the selected node to return to {data.hiddenParent.name}. Its incoming link is outside this year filter; navigation keeps your selected year.</p>}
+   {hasMap&&<OrganizationMapCanvas yearControl={yearControl} depthControls={depthControls} data={data} mode={mode} initialView={initialView} onModeChange={setMode} onResetFilters={()=>{const next=new URLSearchParams(params);next.set('fy',defaultOrganizationYear);next.set('parentDepth','1');next.set('childDepth','1');setParams(next,{replace:true,state:location.state})}} onSelect={(node:MapNode,view)=>{
     rememberMapView(location.key,view)
     navigate(`${organizationNodePath(node)}?${new URLSearchParams({fy,parentDepth,childDepth})}`,{state:{organizationMapView:view}})
-   }}/>
-
-   <p className="muted organization-ecomap-note">Dashed organizational arrows run from the state or parent to its departments and agencies, including in year-filtered views; they do not assert a payment. Parent size and dollar-volume color include consolidated department transfers, excluding internal transfers. Other lines group records in one direction.</p>
+   }}/>}
   </>}
  </section>
 }

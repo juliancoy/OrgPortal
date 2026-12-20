@@ -8,12 +8,14 @@ import {createSphereTitles} from './sphere-titles.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 export async function createNetworkGPU3D(canvas,onLost,changed,dimension='3D',movementSpeed=()=>1,moveFourth=()=>{},orbitSelected=()=>false,{forceWebGL=false,adaptiveDetail=false}={}){
  // Three.js falls back to WebGL 2 when WebGPU has no usable adapter.
- const renderer=new WebGPURenderer({canvas,antialias:true,alpha:true,forceWebGL})
+ const context=forceWebGL?canvas.getContext('webgl2',{antialias:true,alpha:true,depth:true,stencil:false}):undefined
+ if(forceWebGL&&!context)throw new Error(dimension+' graphics require WebGL 2.')
+ const renderer=new WebGPURenderer({canvas,antialias:true,alpha:true,forceWebGL,context})
  try{await renderer.init()}catch(error){renderer.dispose();throw new Error(dimension+' graphics could not start. Use the Graph tab instead.',{cause:error})}
  let pendingUpdate=null,compilePromise=null
  let disposed=false,width=1,height=1,compiled=false,compiling=false,referenceDistance=1
+ renderer.onDeviceLost=info=>{if(!disposed)onLost(info.message||'Graphics device lost')}
  const device=renderer.backend.device
- device?.lost.then(info=>{if(!disposed)onLost(info.message||'WebGPU device lost')})
  device?.addEventListener('uncapturederror',event=>{if(!disposed)onLost(event.error.message)})
  const scene=new Scene();let camera=new PerspectiveCamera(45,1,.1,1e7),transitionFrame=0,focusResolver=null,focusAnimating=false
  const sphereTitles=createSphereTitles(scene)
@@ -203,12 +205,14 @@ export async function createNetworkGPU3D(canvas,onLost,changed,dimension='3D',mo
   hasSurfaceTitle(id){return sphereTitles.has(id)},
   resize(w,h){width=Math.max(1,w);height=Math.max(1,h);renderer.setPixelRatio(Math.max(1,devicePixelRatio||1));renderer.setSize(width,height,false);if(camera.isOrthographicCamera){const half=(camera.top-camera.bottom)/2;camera.left=-half*width/height;camera.right=half*width/height}else camera.aspect=width/height;camera.updateProjectionMatrix()},
   project(n,result={}){if(n.clipped4D){result.x=0;result.y=0;result.visible=false;result.depth=Infinity;return result}const p=projection.set(n.x,n.y,n.z||0).project(camera);result.x=(p.x+1)*width/2;result.y=(1-p.y)*height/2;result.visible=p.z>=(camera.coordinateSystem===WebGLCoordinateSystem?-1:0)&&p.z<=1&&Math.abs(p.x)<=1&&Math.abs(p.y)<=1;result.depth=p.z;return result},
-  fit(nodes){
+  fit(nodes,anchor){
    cancelFocus()
    nodes=nodes.filter(n=>!n.clipped4D)
    const box=new Box3();for(const n of nodes)box.expandByPoint(new Vector3(n.x,n.y,n.z||0))
-   const center=nodes.length?box.getCenter(new Vector3()):new Vector3(),extent=nodes.length?box.getSize(new Vector3()).length()/2:50
-   const radius=Math.max(60,extent+Math.max(0,...nodes.map(n=>n.renderRadius)))
+   const center=anchor?new Vector3(anchor.x,anchor.y,anchor.z||0):nodes.length?box.getCenter(new Vector3()):new Vector3()
+   const radius=anchor
+    ? nodes.reduce((max,node)=>Math.max(max,Math.hypot(node.x-center.x,node.y-center.y,(node.z||0)-center.z)+node.renderRadius),60)
+    : Math.max(60,(nodes.length?box.getSize(new Vector3()).length()/2:50)+Math.max(0,...nodes.map(node=>node.renderRadius)))
    const distance=radius/Math.sin(Math.PI/8)/Math.min(1,width/height)*1.15
    if(camera.isOrthographicCamera){camera.zoom=1;camera.top=radius*1.15;camera.bottom=-radius*1.15;camera.left=-radius*1.15*width/height;camera.right=radius*1.15*width/height}
    controls.target.copy(center);camera.position.copy(center).add(new Vector3(.45,.3,1).normalize().multiplyScalar(distance));camera.near=Math.max(.1,distance/1e4);camera.far=distance*100;camera.updateProjectionMatrix();controls.minDistance=radius*.15;controls.maxDistance=distance*20;controls.update();referenceDistance=distance

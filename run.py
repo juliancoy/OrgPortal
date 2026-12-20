@@ -682,6 +682,12 @@ def _configure_local_newsletters(prefix: str) -> Path:
     vars_path = local_dir / f"{prefix}newsletter.dev.vars"
     base_vars_path = org_worker_dir / ".dev.vars"
     lines = base_vars_path.read_text().splitlines() if base_vars_path.exists() else []
+    qcash_vars_path = local_dir / f"{prefix}qcash.dev.vars"
+    if qcash_vars_path.exists():
+        for line in qcash_vars_path.read_text().splitlines():
+            key, separator, value = line.partition("=")
+            if separator and key in {"ENV", "QCASH_CHAIN_ID", "QCASH_GATEWAY_URL", "QCASH_GATEWAY_TOKEN"}:
+                selected[key] = value
     lines = [line for line in lines if line.split("=", 1)[0].strip() not in selected]
     lines.extend(f"{key}={value}" for key, value in selected.items())
     vars_path.write_text("\n".join(lines) + "\n")

@@ -1,7 +1,9 @@
 /// <reference path="./federal-bindings.d.ts" />
-/// <reference path="./pqcoin-bindings.d.ts" />
-interface Env extends Partial<Pick<FederalStorageBindings, 'FEDERAL_0' | 'FEDERAL_1' | 'FEDERAL_2' | 'FEDERAL_3'>>, Partial<Pick<PqcoinRuntimeBindings, 'PQCOIN_GATEWAY_URL' | 'PQCOIN_CHAIN_ID' | 'QCASH_GATEWAY_URL' | 'QCASH_CHAIN_ID'>> {
+/// <reference path="./qcash-bindings.d.ts" />
+interface Env extends Partial<Pick<FederalStorageBindings, 'FEDERAL_0' | 'FEDERAL_1' | 'FEDERAL_2' | 'FEDERAL_3'>>, Partial<Pick<QCashRuntimeBindings, 'QCASH_GATEWAY_URL' | 'QCASH_CHAIN_ID'>> {
   QCASH_GATEWAY_TOKEN?: string;
+  QCASH_ACCESS_CLIENT_ID?: string;
+  QCASH_ACCESS_CLIENT_SECRET?: string;
   SUPPORT_EMAIL?: {send(message:{from:{email:string;name:string};to:string;subject:string;text:string;html?:string;replyTo?:string;inReplyTo?:string}):Promise<unknown>};
   CLOUDFLARE_ANALYTICS_ACCOUNT_ID?: string;
   CLOUDFLARE_ANALYTICS_HOSTS?: string;

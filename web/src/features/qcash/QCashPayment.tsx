@@ -1,3 +1,4 @@
+import { startActivePolling } from '../../infrastructure/http/activePolling'
 import { useAuth } from '../../app/AppProviders'
 import {
   ProfileWallet,
@@ -11,7 +12,7 @@ import { portalUrl } from '../../config/portalBase'
 import { createQrSvg } from '../../ui/utils/qr'
 import {
   paymentLink,
-  pqcoinFetch,
+  qcashFetch,
   validateRequest,
   type Account,
   type Network,
@@ -37,7 +38,7 @@ import Wallet from 'lucide-react/dist/esm/icons/wallet.mjs'
 import History from 'lucide-react/dist/esm/icons/history.mjs'
 import './wallet.css'
 
-export function PqcoinPayment({ mode }: { mode: 'send' | 'receive' }) {
+export function QCashPayment({ mode }: { mode: 'send' | 'receive' }) {
   const { wallet, setWallet } = useWallet()
   const { token } = useAuth()
   const [person, setPerson] = useState<WalletRecipient | null>(null)
@@ -45,6 +46,8 @@ export function PqcoinPayment({ mode }: { mode: 'send' | 'receive' }) {
   const [network, setNetwork] = useState<Network | null>(null)
   const [account, setAccount] = useState<Account | null>(null)
   const [loadError, setLoadError] = useState('')
+  const [refreshVersion, setRefreshVersion] = useState(0)
+  const [refreshing, setRefreshing] = useState(false)
   const [status, setStatus] = useState('')
   const [password, setPassword] = useState('')
   const [accessMode, setAccessMode] = useState<'create' | 'unlock'>('create')
@@ -83,18 +86,19 @@ export function PqcoinPayment({ mode }: { mode: 'send' | 'receive' }) {
   }, [wallet])
 
   useEffect(() => {
-    let active = true,
-      pending = false
     setAccount(null)
     setReview(false)
     setReceipt('')
     setLastSigned(null)
     setSubmitted(null)
-    const refresh = async () => {
-      if (pending) return
-      pending = true
+  }, [wallet])
+
+  useEffect(() => {
+    const session = new AbortController()
+    const refresh = async (signal: AbortSignal) => {
+      setRefreshing(true)
       try {
-        const n = await pqcoinFetch<Network>('/network')
+        const n = await qcashFetch<Network>('/network', { signal })
         if (
           n.currency !== 'QCash' ||
           n.decimals !== 0 ||
@@ -103,7 +107,7 @@ export function PqcoinPayment({ mode }: { mode: 'send' | 'receive' }) {
         )
           throw new Error('Unsupported testnet configuration.')
         const a = wallet
-          ? await pqcoinFetch<Account>(`/accounts/${wallet.address}`)
+          ? await qcashFetch<Account>(`/accounts/${wallet.address}`, { signal })
           : null
         if (a) {
           units(a.spendable, true)
@@ -112,7 +116,7 @@ export function PqcoinPayment({ mode }: { mode: 'send' | 'receive' }) {
           if (a.address !== wallet?.address)
             throw new Error('Wallet response mismatch.')
         }
-        if (active) {
+        if (!signal.aborted) {
           if (networkId.current && networkId.current !== n.chainId) {
             setReview(false)
             setLastSigned(null)
@@ -124,25 +128,21 @@ export function PqcoinPayment({ mode }: { mode: 'send' | 'receive' }) {
           setLoadError('')
         }
       } catch (error) {
-        if (active) {
+        if (!signal.aborted) {
           setLoadError(
             error instanceof Error ? error.message : 'Testnet unavailable.',
           )
           setReview(false)
         }
       } finally {
-        pending = false
+        if (!session.signal.aborted) setRefreshing(false)
       }
     }
-    void refresh()
-    const timer = setInterval(() => {
-      void refresh()
-    }, 3000)
-    return () => {
-      active = false
-      clearInterval(timer)
-    }
-  }, [wallet])
+
+    setRefreshing(false)
+    const stop = startActivePolling(refresh, wallet ? 60_000 : null)
+    return () => { session.abort(); stop() }
+  }, [wallet, refreshVersion])
 
   const requestError = network ? validateRequest(location.search, network) : ''
   const pending = !!account?.transactions.some(
@@ -322,7 +322,7 @@ export function PqcoinPayment({ mode }: { mode: 'send' | 'receive' }) {
       loadError
     )
       throw new Error('Network unavailable or changed. Submission stopped.')
-    const result = await pqcoinFetch<{ id: string; status: string }>(
+    const result = await qcashFetch<{ id: string; status: string }>(
       '/transactions',
       {
         method: 'POST',
@@ -333,6 +333,7 @@ export function PqcoinPayment({ mode }: { mode: 'send' | 'receive' }) {
     if (result.id !== signed.id)
       throw new Error('Node returned a different transaction ID.')
     setReceipt(signed.id)
+    setRefreshVersion(version => version + 1)
     setLastSigned(null)
     setStatus('Transfer submitted. Waiting for the chain to confirm it.')
     setReview(false)
@@ -455,7 +456,8 @@ export function PqcoinPayment({ mode }: { mode: 'send' | 'receive' }) {
       </header>
       {loadError && (
         <p role="alert" className="qc-alert">
-          {loadError}
+          {loadError}{' '}
+          <button type="button" disabled={refreshing} onClick={() => setRefreshVersion(version => version + 1)}>Retry network check</button>
         </p>
       )}
       {requestError && (
@@ -1096,7 +1098,8 @@ export function PqcoinPayment({ mode }: { mode: 'send' | 'receive' }) {
         <div className="qc-footer-details">
           {network && (
             <details className="qc-disclosure">
-              <summary>Beta network details · Block {network.height}</summary>
+              <summary>Beta network details · Last checked block {network.height}</summary>
+              <button type="button" disabled={refreshing} onClick={() => setRefreshVersion(version => version + 1)}>Refresh network and balance</button>
               <p>
                 Network: <code>{network.chainId}</code>
               </p>

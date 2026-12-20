@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { usePaymentCurrency } from './paymentCurrency'
-import { PqcoinPayment } from '../../features/pqcoin/PqcoinPayment'
+import { QCashPayment } from '../../features/qcash/QCashPayment'
 import { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../../app/AppProviders'
 import { Header } from '../shell/Header'
@@ -111,7 +111,7 @@ export function ReceivePage() {
             <option value="DEM">Dena (DEM)</option><option value="QCash">QCash Beta · Experimental</option>
             {!['DEM', 'QCash'].includes(currency) && <option value={currency}>Unsupported currency</option>}
           </select></div>
-          {currency === 'QCash' ? <PqcoinPayment key={search} mode="receive" /> : currency === 'DEM' ? <>
+          {currency === 'QCash' ? <QCashPayment key={search} mode="receive" /> : currency === 'DEM' ? <>
           <section className="portal-hero">
             <div>
               <span className="portal-pill">Payments</span>

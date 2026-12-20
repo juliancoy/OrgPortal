@@ -19,7 +19,7 @@
 .lte-controls { display:flex; align-items:center; justify-content:space-between; gap:20px; padding-block:20px; border-block:1px solid var(--border-subtle); }
 .lte-view-switch { display:flex; padding:4px; gap:4px; border:1px solid var(--border-subtle); border-radius:10px; background:var(--panel); }
 .lte-view-switch button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:8px 18px; border:0; border-radius:6px; background:transparent; color:var(--text-muted); font-size:.82rem; font-weight:600; }
-.lte-view-switch button[aria-pressed=true] { background:var(--primary); color:var(--on-primary); }
+.lte-view-switch button[aria-pressed=true] { background:var(--btn-primary-bg); color:var(--btn-primary-text); }
 .lte-search { display:flex; align-items:center; gap:10px; width:min(390px,50%); color:var(--text-muted); }
 .lte-page .lte-search input { width:100%; min-width:0; border:0; padding:10px 0; background:transparent; box-shadow:none; border-radius:0; font-size:.85rem; }
 .lte-topics { display:flex; gap:9px; flex-wrap:wrap; margin-top:-7px; }

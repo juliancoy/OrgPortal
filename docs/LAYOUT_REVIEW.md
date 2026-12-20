@@ -145,7 +145,7 @@ actual PNGs for hierarchy, contrast and spacing; passing overflow/error checks
 alone is insufficient. The runner requires host Playwright, Chromium and Pillow.
 
 For real signatures, QR import, receipt download and funded-wallet recovery,
-run `python3 pqcoin/tests/wallet_network.py --browser` from the workspace root.
+run `python3 QCash/tests/wallet_network.py --browser` from the workspace root.
 That separate check uses fresh native peers and the real gateway adapter. Wallet
 access now requires explicitly choosing **Create a wallet** or **Unlock a wallet**;
 profile linking, backup verification and technical details remain accessible

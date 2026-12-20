@@ -28,6 +28,21 @@ describe('active polling', () => {
     await vi.advanceTimersByTimeAsync(120_000)
     expect(refresh).toHaveBeenCalledTimes(2)
   })
+  it('refreshes only on activation when there is no polling interval', async () => {
+    const refresh = vi.fn(async () => {})
+    stop = startActivePolling(refresh, null)
+    await vi.advanceTimersByTimeAsync(180_000)
+    expect(refresh).toHaveBeenCalledTimes(1)
+    page.visibilityState = 'hidden'
+    page.dispatchEvent(new Event('visibilitychange'))
+    await vi.advanceTimersByTimeAsync(180_000)
+    expect(refresh).toHaveBeenCalledTimes(1)
+    page.visibilityState = 'visible'
+    page.dispatchEvent(new Event('visibilitychange'))
+    await vi.advanceTimersByTimeAsync(180_000)
+    expect(refresh).toHaveBeenCalledTimes(2)
+    expect(vi.getTimerCount()).toBe(0)
+  })
   it('does no work while hidden or offline, and refreshes on return', async () => {
     page.visibilityState = 'hidden'
     const refresh = vi.fn(async () => {})

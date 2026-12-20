@@ -91,12 +91,12 @@ lifecycle. Unlinking a profile does not destroy the user's wallet or funds.
 ## Local acceptance
 
 ```bash
-(cd org-worker && node --import tsx --test test/qcashWalletLinks.test.ts test/pqcoin.test.ts test/retention.test.ts)
-npm --prefix web test -- src/features/pqcoin/wallet.test.ts src/ui/views/paymentCurrency.test.ts src/ui/views/financeUtils.test.ts --maxWorkers=2
+(cd org-worker && node --import tsx --test test/qcashWalletLinks.test.ts test/qcash.test.ts test/retention.test.ts)
+npm --prefix web test -- src/features/qcash/wallet.test.ts src/ui/views/paymentCurrency.test.ts src/ui/views/financeUtils.test.ts --maxWorkers=2
 npm --prefix web run typecheck
 npm --prefix org-worker run typecheck
 # From the workspace root, using the local Docker frontend/PIdP installation:
-python3 pqcoin/tests/qcash_profiles.py
+python3 QCash/tests/qcash_profiles.py
 ```
 
 The browser test starts a separate PIdP process and a fresh, uniquely named local

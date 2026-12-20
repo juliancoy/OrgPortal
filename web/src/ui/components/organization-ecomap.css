@@ -3,6 +3,11 @@
 .organization-ecomap-heading h2 { margin:0; font-size:1.2rem; flex:1; min-width:0; overflow-wrap:anywhere; }
 .organization-ecomap-heading p,.organization-ecomap p { margin:.5rem 0; }
 .organization-ecomap-heading>a { white-space:nowrap; }
+.organization-ecomap > .organization-ecomap-year { max-width:14rem; }
+.organization-ecomap-controls > .organization-ecomap-settings { grid-template-columns:repeat(2,minmax(0,10rem)); }
+.organization-ecomap-settings-panel summary { cursor:pointer; width:fit-content; padding:.2rem 0; font-size:.85rem; }
+.organization-ecomap-settings-panel[open] summary { margin-bottom:.5rem; }
+.organization-ecomap-fallback { font-size:.85rem; color:var(--text-secondary); }
 .organization-ecomap-legend,.organization-ecomap-selected { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; }
 .organization-ecomap-legend { font-size:.8rem; }
 .organization-ecomap .incoming { color:#9b59d0; }

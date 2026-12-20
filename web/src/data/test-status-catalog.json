@@ -1923,16 +1923,16 @@
       ]
     },
     {
-      "id": "suite-org-worker-test-pqcoin-test-ts",
-      "label": "org-worker/test/pqcoin.test.ts",
+      "id": "suite-org-worker-test-qcash-test-ts",
+      "label": "org-worker/test/qcash.test.ts",
       "category": "User interface and integrations",
-      "source": "org-worker/test/pqcoin.test.ts",
+      "source": "org-worker/test/qcash.test.ts",
       "kind": "node",
       "cwd": "org-worker",
       "cases": [
         {
           "id": "suite",
-          "label": "pqcoin.test.ts"
+          "label": "qcash.test.ts"
         }
       ]
     },
@@ -5197,10 +5197,10 @@
       ]
     },
     {
-      "id": "suite-web-src-features-pqcoin-mining-test-ts",
-      "label": "web/src/features/pqcoin/mining.test.ts",
+      "id": "suite-web-src-features-qcash-mining-test-ts",
+      "label": "web/src/features/qcash/mining.test.ts",
       "category": "User interface and integrations",
-      "source": "web/src/features/pqcoin/mining.test.ts",
+      "source": "web/src/features/qcash/mining.test.ts",
       "kind": "vitest",
       "cwd": "web",
       "cases": [
@@ -5211,10 +5211,10 @@
       ]
     },
     {
-      "id": "suite-web-src-features-pqcoin-paymentRequest-test-ts",
-      "label": "web/src/features/pqcoin/paymentRequest.test.ts",
+      "id": "suite-web-src-features-qcash-paymentRequest-test-ts",
+      "label": "web/src/features/qcash/paymentRequest.test.ts",
       "category": "User interface and integrations",
-      "source": "web/src/features/pqcoin/paymentRequest.test.ts",
+      "source": "web/src/features/qcash/paymentRequest.test.ts",
       "kind": "vitest",
       "cwd": "web",
       "cases": [
@@ -5225,10 +5225,10 @@
       ]
     },
     {
-      "id": "suite-web-src-features-pqcoin-wallet-test-ts",
-      "label": "web/src/features/pqcoin/wallet.test.ts",
+      "id": "suite-web-src-features-qcash-wallet-test-ts",
+      "label": "web/src/features/qcash/wallet.test.ts",
       "category": "User interface and integrations",
-      "source": "web/src/features/pqcoin/wallet.test.ts",
+      "source": "web/src/features/qcash/wallet.test.ts",
       "kind": "vitest",
       "cwd": "web",
       "cases": [

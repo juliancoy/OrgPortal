@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { pqcoinFetch, type Network } from './api'
-export function PqcoinCurrencyCard() {
+import { qcashFetch, type Network } from './api'
+export function QCashCurrencyCard() {
   const [availability, setAvailability] = useState('Checking testnet availability…')
   useEffect(() => {
     let active = true
-    void pqcoinFetch<Network>('/network').then(
+    void qcashFetch<Network>('/network').then(
       network => { if (active) setAvailability(`Testnet available · Height ${network.height}`) },
       () => { if (active) setAvailability('Testnet unavailable or not configured on this portal.') },
     )

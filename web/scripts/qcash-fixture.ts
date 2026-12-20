@@ -1,8 +1,8 @@
 /** Synthetic public test wallets only. Never use these deterministic keys for funds. */
 import { mkdir, writeFile } from 'node:fs/promises'
-import { exportWallet, signTransfer, walletFromSeed, lockWallet } from '../src/features/pqcoin/wallet'
+import { exportWallet, signTransfer, walletFromSeed, lockWallet } from '../src/features/qcash/wallet'
 const [chain,directory]=process.argv.slice(2)
-if(!chain || !directory)throw new Error('usage: pqcoin-fixture.ts CHAIN_ID OUTPUT_DIRECTORY')
+if(!chain || !directory)throw new Error('usage: qcash-fixture.ts CHAIN_ID OUTPUT_DIRECTORY')
 const alice=walletFromSeed(new Uint8Array(32).fill(1)),bob=walletFromSeed(new Uint8Array(32).fill(2))
 const password='synthetic-test-backup-password'
 await mkdir(directory,{recursive:true,mode:0o700})

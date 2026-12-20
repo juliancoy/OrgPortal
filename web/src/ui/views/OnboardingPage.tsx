@@ -122,8 +122,8 @@ export function OnboardingPage({ availabilityOnly = false }: { availabilityOnly?
    navigate(`/orgs/${encodeURIComponent(tenant?.home_org_slug||tenant?.slug||data.organizationId)}`)
   } catch(error){setError(error instanceof Error?error.message:'Unable to join. Please try again.')} finally{setBusy(false)}
  }
- const readyToJoin=Boolean(data?.completed_at&&data.availability_saved_at&&data.steps.every(step=>data.acknowledgements[step.id])&&data.acknowledgements.selected_title?.trim()&&!dirty&&!saving)
- const completed=data ? data.steps.filter(s=>data.acknowledgements[s.id]).length+Number(!!data.availability_saved_at) : 0
+ const readyToJoin=Boolean(data?.enabled&&data.completed_at&&data.availability_saved_at&&data.steps.every(step=>data.acknowledgements[step.id])&&data.acknowledgements.selected_title?.trim()&&!dirty&&!saving)
+ const completed=data?.enabled ? data.steps.filter(s=>data.acknowledgements[s.id]).length+Number(!!data.availability_saved_at) : 0
  return <section style={{'--onboarding-completed-teal':teal,'--onboarding-biotech-gold':gold} as CSSProperties} className={`availability-page onboarding-page${availabilityOnly ? ' profile-availability-matrix' : ''}`}>
   {!availabilityOnly && <h1>{data?.organizationName||'Community'} onboarding</h1>}
   {!token&&<p><Link to={`/users/login?next=${encodeURIComponent(pathname + hash)}`}>Sign in</Link> to start your onboarding.</p>}

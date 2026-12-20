@@ -2,11 +2,11 @@ import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../app/AppProviders'
 import { SignInLink } from '../../ui/components/SignInLink'
-import { pqcoinFetch } from './api'
+import { qcashFetch } from './api'
 import { useWallet } from './WalletBoundary'
 import { signWalletLink, verifyWalletRecipient, type WalletChallenge, type WalletRecipient } from './wallet'
 export function profileFetch<T>(token: string, path: string, init?: RequestInit) {
-  return pqcoinFetch<T>('/profile-wallet' + path, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...init?.headers } })
+  return qcashFetch<T>('/profile-wallet' + path, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...init?.headers } })
 }
 export function ProfileWallet({ chainId }: { chainId: string }) {
   const { token, user } = useAuth(), { wallet } = useWallet()

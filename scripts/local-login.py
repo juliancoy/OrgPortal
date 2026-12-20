@@ -128,8 +128,12 @@ def main():
             ensure_local_admin(args.container, base)
         account = session(args.container, args.admin)
         # Verify this gateway actually uses the selected local identity database/key.
-        request = Request(base + '/pidp/auth/me', headers={'Authorization': 'Bearer ' + account['token']})
-        with urlopen(request, context=ssl._create_unverified_context(), timeout=10) as response:
+        ssl_context = ssl._create_unverified_context()
+        request = Request(base + '/pidp/auth/session-token', headers={'Cookie': 'pidp_token=' + account['token']})
+        with urlopen(request, context=ssl_context, timeout=10) as response:
+            access_token = json.load(response)['access_token']
+        request = Request(base + '/pidp/auth/me', headers={'Authorization': 'Bearer ' + access_token})
+        with urlopen(request, context=ssl_context, timeout=10) as response:
             profile = json.load(response)
         if profile.get('id') != account['member_id']:
             raise RuntimeError('The gateway returned a different local identity.')

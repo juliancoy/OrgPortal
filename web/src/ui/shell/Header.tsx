@@ -1,3 +1,5 @@
+import { WorkspaceDrawer, WorkspaceSidebar } from './WorkspaceNavigation'
+import { useSystemAdmin } from '../hooks/useSystemAdmin'
 import { searchPersonProfilePath } from '../utils/searchPerson'
 import { CmsImage } from '../components/media/CmsImage'
 import { startActivePolling } from '../../infrastructure/http/activePolling'
@@ -11,7 +13,6 @@ import { hasTenantCalendar, specialtyResourcesForTenant } from '../../config/spe
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../../app/AppProviders'
-import { refreshRuntimeTokenFromSession } from '../../infrastructure/auth/sessionToken'
 import { isAndroidDevice } from '../../infrastructure/platform/androidApp'
 import { OrgImage } from '../components/media/OrgImage'
 import { getActivePortalProfileConfig, portalProfilePath } from '../../config/portalFeatures'
@@ -175,7 +176,7 @@ export function Header({ organizationId }: { organizationId?: string | null } = 
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [navOpen, setNavOpen] = useState(false)
-  const [isAdmin, setIsAdmin] = useState(false)
+  const isAdmin = useSystemAdmin(isGuest ? null : token)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchLoading, setSearchLoading] = useState(false)
@@ -202,30 +203,6 @@ export function Header({ organizationId }: { organizationId?: string | null } = 
   const searchRef = useRef<HTMLDivElement | null>(null)
   const searchInputRef = useRef<HTMLInputElement | null>(null)
   const searchCacheRef = useRef<Map<string, SearchCacheEntry>>(new Map())
-
-  useEffect(() => {
-    if (isGuest || !token) {
-      setIsAdmin(false)
-      return
-    }
-    const checkAdmin = async () => {
-      let response = await fetch('/api/org/admin/me', {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (response.status === 401) {
-        const refreshed = await refreshRuntimeTokenFromSession()
-        if (refreshed) {
-          response = await fetch('/api/org/admin/me', {
-            headers: { Authorization: `Bearer ${refreshed}` },
-          })
-        }
-      }
-      return response.ok ? response.json() : { is_sysadmin: false }
-    }
-    checkAdmin()
-      .then((data) => setIsAdmin(Boolean(data.is_sysadmin)))
-      .catch(() => setIsAdmin(false))
-  }, [isGuest, token])
 
   useEffect(() => {
     setMenuOpen(false)
@@ -570,7 +547,8 @@ export function Header({ organizationId }: { organizationId?: string | null } = 
   const activeDescendant =
     activeResultIndex >= 0 && activeResultIndex < results.length ? `portal-search-option-${activeResultIndex}` : undefined
 
-  return (
+  return (<>
+    {portalProfile.id === 'orgportal' && <WorkspaceSidebar signedIn={isAuthenticated} isAdmin={isAdmin} />}
     <header className="portal-header">
       <div className="portal-header-inner">
         <Link to={websiteHomeUrl() || portalProfile.homeUrl} reloadDocument={Boolean(websiteHomeUrl())} className="portal-brand">
@@ -989,7 +967,7 @@ export function Header({ organizationId }: { organizationId?: string | null } = 
               </Link>
             </div>
           )}
-      {isAuthenticated ? <div className={`portal-nav-bar ${navOpen ? 'open' : ''}`}>
+      {portalProfile.id === 'orgportal' ? <WorkspaceDrawer signedIn={isAuthenticated} isAdmin={isAdmin} /> : isAuthenticated ? <div className={`portal-nav-bar ${navOpen ? 'open' : ''}`}>
         <button
           type="button"
           className="portal-nav-toggle"
@@ -1016,15 +994,7 @@ export function Header({ organizationId }: { organizationId?: string | null } = 
         </button>
         <div id="portal-primary-nav" className="portal-nav">
           {!isGuest&&<NavLink to="/support">Service desk</NavLink>}
-          {portalProfile.id === 'orgportal' ? <>
-            <NavLink to="/communities">Communities</NavLink>
-            <NavLink to="/ecosystem/network" isActive={location.pathname.startsWith('/ecosystem/network')}>Research</NavLink>
-            {!isGuest && <NavLink to="/following" isActive={location.pathname === '/following'}>Following</NavLink>}
-          <NavLink to="/orgs" isActive={isOrgDirectoryActive}>Organizations</NavLink>
-            <NavLink to="/events">Events</NavLink>
-            <NavLink to="/people">People</NavLink>
-            {!isGuest && <NavLink to="/chat">Messages</NavLink>}
-          </> : domainTenant && !domainCommunity ? <>
+          {domainTenant && !domainCommunity ? <>
             {!isGuest && domainTenant.home_org_slug && <NavLink to={`/orgs/${encodeURIComponent(domainTenant.home_org_slug)}/dashboard`} isActive={location.pathname === `/orgs/${encodeURIComponent(domainTenant.home_org_slug)}/dashboard`}>Organization dashboard</NavLink>}
             {domainTenant.features?.includes('events') && <NavLink to="/org-events">Events</NavLink>}
             {hasTenantCalendar(domainTenant) && !['lifetech', 'baltimore-medtech'].includes(domainTenant.home_org_slug || '') && <NavLink to="/calendar" isActive={isCalendarActive}>Calendar</NavLink>}
@@ -1144,12 +1114,11 @@ export function Header({ organizationId }: { organizationId?: string | null } = 
       </div> : null}
         </div>
       </div>
-      <nav className="portal-explore-nav" aria-label="Explore">
+      {portalProfile.id !== 'orgportal' && <nav className="portal-explore-nav" aria-label="Explore">
         <NavLink to="/orgs" isActive={isOrgDirectoryActive}>Organizations</NavLink>
         <NavLink to="/events" isActive={location.pathname.startsWith('/events')}>Events</NavLink>
         <NavLink to="/people" isActive={location.pathname.startsWith('/people')}>People</NavLink>
-        {portalProfile.id==='orgportal'&&<NavLink to="/communities">Communities</NavLink>}
-      </nav>
+      </nav>}
     </header>
-  )
+  </>)
 }

@@ -66,26 +66,26 @@ export function qcashWalletRoutes(actor:(env:Env,request:Request)=>Promise<{id:s
  app.use('*',bodyLimit({maxSize:12000}),async(c,next)=>{
   c.header('Cache-Control','no-store')
   if(c.env.ORGANIZATION_REPLICA_SOURCE)bad(503,'Wallet profile links require the primary portal.')
-  if(!digest.safeParse(c.env.QCASH_CHAIN_ID || c.env.PQCOIN_CHAIN_ID).success || !await qcashWalletSchemaAvailable(c.env.DB))bad(503,'QCash profile linking is not configured.')
+  if(!digest.safeParse(c.env.QCASH_CHAIN_ID).success || !await qcashWalletSchemaAvailable(c.env.DB))bad(503,'QCash profile linking is not configured.')
   c.set('portalOrigin',new URL(await originFor(c.env,c.req.raw)).origin)
   await next()
  })
  app.get('/me',async c=>{
   const user=await actor(c.env,c.req.raw)
-  return c.json(await c.env.DB.prepare('SELECT address,revision,expires_at AS expiresAt FROM qcash_wallet_links WHERE portal_origin=? AND user_id=? AND chain_id=? AND expires_at>?').bind(c.get('portalOrigin'),user.id,(c.env.QCASH_CHAIN_ID || c.env.PQCOIN_CHAIN_ID)!,Date.now()).first())
+  return c.json(await c.env.DB.prepare('SELECT address,revision,expires_at AS expiresAt FROM qcash_wallet_links WHERE portal_origin=? AND user_id=? AND chain_id=? AND expires_at>?').bind(c.get('portalOrigin'),user.id,c.env.QCASH_CHAIN_ID!,Date.now()).first())
  })
  app.post('/challenge',async c=>{
   const user=await actor(c.env,c.req.raw),input=z.object({address:digest,publish:z.literal(true)}).strict().safeParse(await c.req.json().catch(()=>null))
   if(!input.success)bad(400,'Review publishing your wallet address before linking.')
-  return c.json(await walletChallenge(c.env.DB,c.get('portalOrigin'),user.id,(c.env.QCASH_CHAIN_ID || c.env.PQCOIN_CHAIN_ID)!,input.data!.address))
+  return c.json(await walletChallenge(c.env.DB,c.get('portalOrigin'),user.id,c.env.QCASH_CHAIN_ID!,input.data!.address))
  })
- app.post('/verify',async c=>{const user=await actor(c.env,c.req.raw);return c.json(await saveWalletLink(c.env.DB,c.get('portalOrigin'),user.id,(c.env.QCASH_CHAIN_ID || c.env.PQCOIN_CHAIN_ID)!,await c.req.json().catch(()=>null)))})
- app.delete('/me',async c=>{const user=await actor(c.env,c.req.raw);await removeWalletLink(c.env.DB,c.get('portalOrigin'),user.id,(c.env.QCASH_CHAIN_ID || c.env.PQCOIN_CHAIN_ID)!);return c.json({removed:true})})
+ app.post('/verify',async c=>{const user=await actor(c.env,c.req.raw);return c.json(await saveWalletLink(c.env.DB,c.get('portalOrigin'),user.id,c.env.QCASH_CHAIN_ID!,await c.req.json().catch(()=>null)))})
+ app.delete('/me',async c=>{const user=await actor(c.env,c.req.raw);await removeWalletLink(c.env.DB,c.get('portalOrigin'),user.id,c.env.QCASH_CHAIN_ID!);return c.json({removed:true})})
  app.get('/recipients',async c=>{
   await actor(c.env,c.req.raw);const query=(c.req.query('q')||'').trim()
   if(query.length<2 || query.length>80)return c.json({people:[]})
-  return c.json({people:await walletRecipients(c.env.DB,c.get('portalOrigin'),(c.env.QCASH_CHAIN_ID || c.env.PQCOIN_CHAIN_ID)!,query)})
+  return c.json({people:await walletRecipients(c.env.DB,c.get('portalOrigin'),c.env.QCASH_CHAIN_ID!,query)})
  })
- app.get('/recipients/:userId',async c=>{await actor(c.env,c.req.raw);const people=await walletRecipients(c.env.DB,c.get('portalOrigin'),(c.env.QCASH_CHAIN_ID || c.env.PQCOIN_CHAIN_ID)!,'',c.req.param('userId'));if(!people.length)bad(404,'Recipient has no current shared QCash wallet.');return c.json(people[0])})
+ app.get('/recipients/:userId',async c=>{await actor(c.env,c.req.raw);const people=await walletRecipients(c.env.DB,c.get('portalOrigin'),c.env.QCASH_CHAIN_ID!,'',c.req.param('userId'));if(!people.length)bad(404,'Recipient has no current shared QCash wallet.');return c.json(people[0])})
  return app
 }

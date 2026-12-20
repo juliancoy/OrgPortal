@@ -44,11 +44,6 @@ h2 { font-size: clamp(1.2rem,2vw,1.55rem); letter-spacing: -.02em; }
 .about-orgportal section { margin-top: 36px; }
 .workspace-home .workspace-hero { padding-block: 48px; }
 .workspace-home .workspace-hero h1 { font-size: clamp(2rem,4.5vw,3.65rem); }
-.workspace-home .workspace-section { box-shadow: none; border-color: var(--border-subtle); }
-.workspace-home .workspace-section summary { padding: 24px; align-items: flex-start; text-align: left; gap: 12px; }
-.workspace-home .workspace-section-icon { width: 52px; height: 52px; border-radius: 13px; }
-.workspace-home .workspace-section-icon svg { width: 28px; height: 28px; }
-.workspace-home .workspace-section-count { margin-top: 4px; }
 .onboarding-page { max-width: 960px; margin-inline: auto; }
 .onboarding-page > h1 { margin: 0 0 20px; }
 .onboarding-calendar { padding: 24px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--panel); }
@@ -69,10 +64,6 @@ h2 { font-size: clamp(1.2rem,2vw,1.55rem); letter-spacing: -.02em; }
  .portal-org-info-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
  .portal-org-info-tabs [role='tab'] { flex-direction: column; justify-content: center; min-width: 0; min-height: 54px; gap: 5px; padding: 8px 3px; font-size: .72rem; }
  .workspace-home .workspace-hero { padding-block: 32px; }
- .workspace-home .workspace-section summary { display: grid; grid-template-columns: 48px minmax(0,1fr); column-gap: 14px; padding: 20px; }
- .workspace-section-icon { grid-row: 1 / 4; }
- .workspace-section-description,.workspace-section-count { grid-column: 2; }
- .workspace-home .workspace-section-icon { width: 48px; height: 48px; }
  .onboarding-calendar,.onboarding-title { padding: 16px; }
 }
 
