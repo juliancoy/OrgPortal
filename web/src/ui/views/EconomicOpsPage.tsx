@@ -1,4 +1,3 @@
-import { QCashCurrencyCard } from '../../features/qcash/CurrencyCard'
 import { SupportRecordTable, type SupportRecord } from '../components/OrganizationSupport'
 import { useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'react'
 import { useAuth } from '../../app/AppProviders'
@@ -499,6 +498,7 @@ export function EconomicOpsPage() {
       <Header />
       <main className="portal-main">
         <div className="portal-container finance-page">
+          <h1>Dena</h1>
           <section className="portal-hero finance-hero">
             <div className="finance-wallet-card">
               {error && <p className="portal-muted">{error}</p>}
@@ -535,7 +535,6 @@ export function EconomicOpsPage() {
             </div>
           </section>
 
-          <QCashCurrencyCard />
 
           <section className="portal-section" id="circulation">
             <div className="portal-section-header">

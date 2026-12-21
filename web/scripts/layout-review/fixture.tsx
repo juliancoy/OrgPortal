@@ -41,7 +41,8 @@ const life={id:'lifetech',slug:'lifetech',organization_id:'fixture-org',hostname
 if(brand==='lifetech')setGroupSite(life)
 applyPortalBranding()
 const body=<Routes>
- <Route path="/finance" element={<QCashCurrencyCard/>}/>
+ <Route path="/finance" element={<h1>Dena</h1>}/>
+ <Route path="/qcash" element={<QCashCurrencyCard/>}/>
  <Route path="/finance/qcash/mining" element={<MiningPage/>}/>
  <Route path="/social-links" element={<FloatingSocialDock/>}/>
  <Route path="/profile-editor" element={<UserProfilePage/>}/>

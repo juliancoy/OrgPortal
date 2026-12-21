@@ -26,11 +26,13 @@
 .workspace-navigation a {
   display: flex;
   align-items: center;
+  gap: 8px;
   min-height: 36px;
   padding: 7px 16px;
   color: var(--text-secondary);
   text-decoration: none;
 }
+.workspace-navigation a svg { flex: none; }
 .workspace-navigation details a { padding-inline-start: 32px; }
 .workspace-navigation :is(summary, a):focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .workspace-navigation :is(summary, a):hover {

@@ -1,15 +1,19 @@
 import { useId, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import Coins from 'lucide-react/dist/esm/icons/coins.mjs'
+import Wallet from 'lucide-react/dist/esm/icons/wallet.mjs'
 import { isPortalFeatureEnabled, portalProfilePath } from '../../config/portalFeatures'
+import { paymentCurrency } from '../views/paymentCurrency'
 import { workspaceSections } from './workspaceSections'
 import './workspace-navigation.css'
 
 type Access = { signedIn: boolean; isAdmin: boolean; local?: boolean }
 
-const publicPages = new Set(['/', '/orgs', '/people', '/communities', '/search', '/events', '/calendar', '/finance', '/finance/qcash/mining', '/about', '/terms', '/android/install', '/branding'])
+const publicPages = new Set(['/', '/orgs', '/people', '/communities', '/search', '/events', '/calendar', '/finance', '/qcash', '/about', '/terms', '/android/install', '/branding'])
 const localPages = new Set(['/services/', '/local/newsletters'])
 const fullPageLinks = new Set(['/pidp/', '/services/'])
 const normalizePath = (path: string) => path.replace(/\/+$/, '') || '/'
+const currencyIcons = new Map([['/finance', Wallet], ['/qcash', Coins]])
 
 export function WorkspaceNavigation({ signedIn, isAdmin, local = false, onNavigate }: Access & { onNavigate?: () => void }) {
   const location = useLocation()
@@ -24,8 +28,11 @@ export function WorkspaceNavigation({ signedIn, isAdmin, local = false, onNaviga
       (path !== '/admin/ubi-settings' || isPortalFeatureEnabled('ubi'))
     ),
   }))
-  const pathname = normalizePath(location.pathname)
   const currentQuery = new URLSearchParams(location.search)
+  const route = normalizePath(location.pathname)
+  const currency = route === '/send' || route === '/receive' ? paymentCurrency(currentQuery) : null
+  const pathname = route === '/finance/qcash/mining' || currency === 'QCash' ? '/qcash'
+    : currency === 'DEM' ? '/finance' : route
   let activePath = ''
   let activeScore = -1
   for (const { links } of available) {
@@ -50,10 +57,15 @@ export function WorkspaceNavigation({ signedIn, isAdmin, local = false, onNaviga
     <label><span className="sr-only">Find a page</span><input type="search" autoFocus={Boolean(onNavigate)} placeholder="Find a page…" value={query} onChange={event => setQuery(event.target.value)} /></label>
     {groups.map(({ title, links }) => {
       const active = links.some(([, path]) => path === activePath)
-      const list = <ul key={title || 'primary'}>{links.map(([label, path]) => <li key={path}>
-        {fullPageLinks.has(path) ? <a href={path}>{label}</a> :
-          <Link to={portalProfilePath(path)} aria-current={path === activePath ? 'page' : undefined} onClick={onNavigate}>{label}</Link>}
-      </li>)}</ul>
+      const list = <ul key={title || 'primary'}>{links.map(([label, path]) => {
+        const Icon = currencyIcons.get(path)
+        return <li key={path}>
+          {fullPageLinks.has(path) ? <a href={path}>{label}</a> :
+            <Link to={portalProfilePath(path)} aria-current={path === activePath ? 'page' : undefined} onClick={onNavigate}>
+              {Icon && <Icon size={16} aria-hidden="true" />}{label}
+            </Link>}
+        </li>
+      })}</ul>
       return title ? <details key={`${title}-${active}-${Boolean(search)}`} open={Boolean(search) || active}>
         <summary>{title}</summary>
         {list}

@@ -28,8 +28,8 @@ export function MiningPage() {
     try { await navigator.clipboard.writeText(command); setCopied('Mining command copied. Run it locally when you are ready.') }
     catch { setCopied('Clipboard unavailable. Select and copy the displayed command.') }
   }
-  return <main className="portal-section" style={{ maxWidth: 960, marginInline: 'auto' }}>
-    <p><Link to="/finance">Finance</Link> / QCash</p>
+  return <section className="portal-section" style={{ maxWidth: 960, marginInline: 'auto' }}>
+    <p><Link to="/qcash">QCash</Link> / Mining</p>
     <h1>QCash Mining</h1>
     <p>Run your own validating node and mine to your public wallet address. Mining requires no OrgPortal account.</p>
     <p><strong>Experimental testnet.</strong> Test coins have no stated monetary value. Accepted blocks can be reorganized and rewards must mature.</p>
@@ -75,5 +75,5 @@ export function MiningPage() {
       <p><a href={`${minerSource}#attach-another-conventional-or-quantum-implementation`} target="_blank" rel="noreferrer">Read the backend contract</a> · <a href="https://quantum.cloud.ibm.com/docs/en/tutorials/grovers-algorithm" target="_blank" rel="noreferrer">IBM Quantum: Grover’s algorithm</a></p>
     </section>
     <p><Link to="/send?currency=QCash">Send QCash</Link> · <Link to="/receive?currency=QCash">Receive QCash</Link></p>
-  </main>
+  </section>
 }

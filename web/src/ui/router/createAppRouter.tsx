@@ -84,6 +84,7 @@ const OrgEditableInitiativesPage = lazy(() => import('../views/orgs/OrgEditableI
 const IdPage = lazy(() => import('../views/IdPage').then(module => ({ default: module.IdPage })))
 const WalletBoundary = lazy(() => import('../../features/qcash/WalletBoundary').then(module => ({ default: module.WalletBoundary })))
 const MiningPage = lazy(() => import('../../features/qcash/MiningPage').then(module => ({ default: module.MiningPage })))
+const QCashCurrencyCard = lazy(() => import('../../features/qcash/CurrencyCard').then(module => ({ default: module.QCashCurrencyCard })))
 const SendPage = lazy(() => import('../views/SendPage').then(module => ({ default: module.SendPage })))
 const ReceivePage = lazy(() => import('../views/ReceivePage').then(module => ({ default: module.ReceivePage })))
 const TimebankPage = lazy(() => import('../views/TimebankPage').then(module => ({ default: module.TimebankPage })))
@@ -286,7 +287,6 @@ export function createAppRouter() {
     [{ element: <PortalProfileBoundary />, hydrateFallbackElement: <RouteLoading />, errorElement: <RouteErrorPage />, children: [
       { path: '/', element: <HomeRoute /> },
       { path: '/finance', element: <EconomicOpsPage /> },
-      { path: '/finance/qcash/mining', element: <MiningPage /> },
       { path: '/departments', element: <DepartmentsPage /> },
       { path: '/ecops', element: <Navigate to="/finance" replace /> },
       { element: <WalletBoundary />, children: [
@@ -302,6 +302,8 @@ export function createAppRouter() {
       {
         element: <AppLayout />,
         children: [
+          { path: '/qcash', element: <QCashCurrencyCard /> },
+          { path: '/finance/qcash/mining', element: <MiningPage /> },
           { path: '/initiatives/:slug', element: <InitiativeDetailPage /> },
           { path: '/initiatives/:slug/sign', element: <InitiativeSignPage /> },
 

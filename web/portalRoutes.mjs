@@ -4,6 +4,7 @@ const paths = [
 
   "/",
   "/finance",
+  "/qcash",
   "/finance/qcash/mining",
   "/departments",
   "/ecops",

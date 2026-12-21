@@ -20,7 +20,7 @@ try{
   await context.addInitScript(theme=>localStorage.setItem('orgportal.theme',theme),theme)
   const page=await context.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message))
   await page.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort())
-  await page.goto(base+'/finance')
+  await page.goto(base+'/qcash')
   await page.getByRole('link',{name:'Mining',exact:true}).click()
   await expect(page.getByRole('heading',{name:'QCash Mining',exact:true})).toBeVisible()
   await expect(page.getByText('QCash Testnet · Last checked height 42')).toBeVisible()

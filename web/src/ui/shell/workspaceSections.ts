@@ -2,6 +2,7 @@ export const workspaceSections = [
   { title: null, links: [
     ['Home', '/'], ['Search everything', '/search'], ['Organizations', '/orgs'], ['People', '/people'],
     ['Upcoming events', '/events'], ['Calendar', '/calendar'], ['Chat', '/chat'],
+    ['Dena', '/finance'], ['QCash', '/qcash'],
   ] },
   { title: 'Ecosystem research', links: [
     ['Network explorer · all graph types', '/ecosystem/network'],
@@ -16,10 +17,6 @@ export const workspaceSections = [
   ] },
   { title: 'Community tools', links: [
     ['Timebanking', '/timebanking'], ['Governance', '/governance'], ['Email campaigns', '/email'], ['Business card intake', '/tools/business-cards'], ['Local newsletters', '/local/newsletters'], ['Health insurance', '/health-insurance'], ['Life insurance', '/life-insurance'], ['Property & casualty insurance', '/property-casualty-insurance'], ['Provider scheduling', '/provider-scheduling'], ['Departments', '/departments'], ['Organization initiatives', '/orgs/initiatives'], ['Editable initiatives', '/orgs/initiatives/editable'], ['Create an initiative', '/orgs/initiatives/new'], ['Propose a motion', '/governance/propose'], ['Parliamentary motions', '/governance/roberts'], ['LifeTech constitution', '/governance/documents/lifetech-constitution'],
-  ] },
-  { title: 'Finance', links: [
-    ['Dena balances and activity', '/finance'], ['Send Dena', '/send'], ['Receive Dena', '/receive'],
-    ['Send QCash', '/send?currency=QCash'], ['Receive QCash', '/receive?currency=QCash'], ['QCash network and mining', '/finance/qcash/mining'],
   ] },
   { title: 'Help', links: [['Service desk', '/support'], ['About OrgPortal', '/about'], ['Portal branding', '/branding'], ['Terms & privacy', '/terms']] },
   { title: 'Your account', links: [
