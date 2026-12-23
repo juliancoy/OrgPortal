@@ -2459,15 +2459,17 @@ export async function runUbiTick(db: D1Database, scheduledTime = Date.now()): Pr
     let paidAmount = 0;
 
     const placeholders = entityTypes.map(() => "?").join(", ");
+    const accrualEligibility = `lower(entity_type) IN (${placeholders})
+      AND NOT EXISTS (SELECT 1 FROM ubi_eligibility u WHERE u.account_id = ledger_accounts.id AND u.is_eligible <> 1)`;
     const today = startedAt.slice(0, 10);
     if (accruedAmount > 0) {
-      const eligible = await db.prepare(`SELECT id, dena_balance FROM ledger_accounts WHERE lower(entity_type) IN (${placeholders})`)
+      const eligible = await db.prepare(`SELECT id, dena_balance FROM ledger_accounts WHERE ${accrualEligibility}`)
         .bind(...entityTypes)
         .all<Pick<LedgerAccountRow, "id" | "dena_balance">>();
       const eligibleRows = eligible.results || [];
       eligibleAccounts = eligibleRows.length;
 
-      await db.prepare(`UPDATE ledger_accounts SET dena_balance = COALESCE(dena_balance, 0) + ?, updated_at = ? WHERE lower(entity_type) IN (${placeholders})`)
+      await db.prepare(`UPDATE ledger_accounts SET dena_balance = COALESCE(dena_balance, 0) + ?, updated_at = ? WHERE ${accrualEligibility}`)
         .bind(accruedAmount, startedAt, ...entityTypes)
         .run();
     }

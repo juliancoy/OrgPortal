@@ -307,10 +307,9 @@ class FakeD1 {
         .filter((row) => entityTypes.includes(String(row.entity_type).toLowerCase()))
         .filter((row) => !requiresPayout || Number(row.dena_balance || 0) >= 0.01)
         .filter((row) => {
-          if (!dueDate) return true;
           const eligibility = this.ubiEligibility.find((item) => item.account_id === row.id);
           if (eligibility && Number(eligibility.is_eligible) !== 1) return false;
-          return !eligibility?.next_payment_date || String(eligibility.next_payment_date) <= dueDate;
+          return !dueDate || !eligibility?.next_payment_date || String(eligibility.next_payment_date) <= dueDate;
         }) as T[];
     }
     if (sql.includes("SELECT * FROM ubi_tick_runs")) {
@@ -413,6 +412,7 @@ class FakeD1 {
     if (sql.includes("UPDATE ledger_accounts SET dena_balance = COALESCE(dena_balance, 0) + ?")) {
       const [amount, updatedAt, ...entityTypes] = params;
       for (const row of this.ledgerAccounts) {
+        if (this.ubiEligibility.some(item => item.account_id === row.id && Number(item.is_eligible) !== 1)) continue;
         if (entityTypes.map((value) => String(value).toLowerCase()).includes(String(row.entity_type).toLowerCase())) {
           row.dena_balance = Number(row.dena_balance || 0) + Number(amount);
           row.updated_at = updatedAt;
@@ -1850,6 +1850,12 @@ test("UBI tick accrues dena and pays whole cents only when cadence is due", asyn
   );
   db.ubiEligibility.push({ account_id: "acct-1", is_eligible: 1, next_payment_date: "2026-06-07", last_payment_amount: 0, total_payments_received: 0 });
 
+  db.ledgerAccounts.push({
+    ...db.ledgerAccounts[0], id: "acct-excluded", user_id: "user-excluded", email: "excluded@example.test",
+    balance: 0, dena_balance: 0.02,
+  });
+  db.ubiEligibility.push({ account_id: "acct-excluded", is_eligible: 0, next_payment_date: null, last_payment_amount: 0, total_payments_received: 0 });
+
   const summary = await runUbiTick(db as unknown as D1Database, Date.parse("2026-06-21T00:00:00.000Z"));
 
   assert.equal(summary.status, "completed");
@@ -1859,6 +1865,8 @@ test("UBI tick accrues dena and pays whole cents only when cadence is due", asyn
   assert.equal(db.ledgerAccounts[0].balance, 211.6);
   assert.equal(Math.round(Number(db.ledgerAccounts[0].dena_balance) * 1000000) / 1000000, 0.009);
   assert.equal(db.ledgerAccounts[1].balance, 20);
+  assert.equal(db.ledgerAccounts[2].balance, 0);
+  assert.equal(db.ledgerAccounts[2].dena_balance, 0.02);
   assert.equal(db.ledgerTransactions.length, 1);
   assert.equal(db.ledgerTransactions[0].transaction_type, "UBI_PAYMENT");
   assert.equal(db.ubiEligibility[0].next_payment_date, "2026-07-05");
