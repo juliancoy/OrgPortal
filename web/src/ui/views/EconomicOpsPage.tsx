@@ -1,3 +1,4 @@
+import { DenaVerification } from '../components/DenaVerification'
 import { SupportRecordTable, type SupportRecord } from '../components/OrganizationSupport'
 import { useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'react'
 import { useAuth } from '../../app/AppProviders'
@@ -667,6 +668,8 @@ export function EconomicOpsPage() {
               )}
             </div>
           </section>
+
+          {token && <DenaVerification key={user?.id} token={token} onChange={checkUbiEligibility} />}
 
           {ubiEnabled ? (
           <section className="portal-section" id="ubi">
