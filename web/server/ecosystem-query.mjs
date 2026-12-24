@@ -1,3 +1,4 @@
+import {readFiscalMetricShards} from './packed-fiscal-metrics.mjs'
 import {readTopology} from './topology.mjs'
 import {organizationMap} from './organization-map.mjs'
 import {organizationGroup} from './organization-group.mjs'
@@ -182,9 +183,9 @@ export async function queryEcosystem(read,section,params){
   if(selected&&!page.some(i=>index.rows[i].id===selected)){const anchor=index.rows.findIndex(r=>r.id===selected);if(anchor>=0)page.unshift(anchor)}
   const organizations=(await readRows(read,version,'organizations',page)).map((org,i)=>({...org,relevance:{...ranked.scores.get(page[i]),rank:offset+i+1}}))
   if(fy&&fy!=='all'){
-   const supported=fy==='unassigned'||(manifest.fiscalYears||[]).map(String).includes(fy),metrics=new Map()
-   if(supported)for(const shard of new Set(page.map(i=>Math.floor(i/100))))metrics.set(shard,await read(`${version}/fiscal/${fy}/metrics/${shard}.json`))
-   organizations.forEach((org,i)=>{org.networkMetrics=metrics.get(Math.floor(page[i]/100))?.[page[i]%100]||{totals:{received:0,disbursed:0},incoming:0,outgoing:0,counterparties:{},recordCount:0,connections:0,fiscalYear:fy}})
+   const supported=fy==='unassigned'||(manifest.fiscalYears||[]).map(String).includes(fy)
+   const metrics=supported?await readFiscalMetricShards(read,manifest,fy,page):null
+   organizations.forEach((org,i)=>{org.networkMetrics=metrics?.get(Math.floor(page[i]/100))?.[page[i]%100]||{totals:{received:0,disbursed:0},incoming:0,outgoing:0,counterparties:{},recordCount:0,connections:0,fiscalYear:fy}})
   }
   const visible=new Set(organizations.map(o=>o.id)),edgeIds=new Set()
   for(const id of visible)for(const edge of topology.edgesByOrg[id]||[])edgeIds.add(edge)

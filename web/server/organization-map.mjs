@@ -1,3 +1,4 @@
+import {readFiscalMetricShards} from './packed-fiscal-metrics.mjs'
 import {readTopology} from './topology.mjs'
 import {organizationGroup} from './organization-group.mjs'
 import {organizationEvidenceYear} from './organization-evidence-year.mjs'
@@ -50,10 +51,11 @@ export async function organizationMap(read, readRows, manifest, params, meta) {
  if(map.anchor)selected.push(map.anchor.position)
  // Keep detail reads paginated even in runtimes with request-scoped readers.
  // A small request must not fetch every organization's full evidence metrics.
- const fy=params.get('fy'),metrics=new Map()
- if(fy&&fy!=='all'&&(fy==='unassigned'||manifest.fiscalYears?.map(String).includes(fy)))await Promise.all([...new Set(selected.map(i=>Math.floor(i/100)))].map(async shard=>metrics.set(shard,await read(`${manifest.version}/fiscal/${fy}/metrics/${shard}.json`))))
+ const fy=params.get('fy')
+ const supported=fy&&fy!=='all'&&(fy==='unassigned'||manifest.fiscalYears?.map(String).includes(fy))
+ const metrics=supported?await readFiscalMetricShards(read,manifest,fy,selected):null
  const organizations=(await readRows(read,manifest.version,'organizations',selected)).map((org,i)=>{
-  const metric=fy&&fy!=='all'?metrics.get(Math.floor(selected[i]/100))?.[selected[i]%100]:org.networkMetrics
+  const metric=fy&&fy!=='all'?metrics?.get(Math.floor(selected[i]/100))?.[selected[i]%100]:org.networkMetrics
   const node=projectOrganization(org,metric?.amount,metric?.receivedUsd,metric?.disbursedUsd,metric?.financialObservations)
   if(org.id!==map.anchor?.id)node.relationshipCash={anchorId:map.anchor.id,...(map.cashRelationships?.[org.id]||{receivedUsd:null,disbursedUsd:null,missingAmounts:0})}
   return node
