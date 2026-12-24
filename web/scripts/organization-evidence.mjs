@@ -63,26 +63,32 @@ export function organizationEvidenceProfiles(data) {
    entry.groups=Object.entries(entry.recordKinds).map(([kind,indices])=>({kind,count:indices.length}))
   }
   const transfers=(entry.recordKinds.transfer||[]).map(index=>data.relationships[index])
-  const cash=cashRelationshipAccumulator()
-  entry.financialTotals=summarizeOrganizationTransfers(transfers,members,new Set(),cash.add)
-  entry.cashRelationships=cash.result()
-  // Every organization needs indexed yearly totals. Otherwise each map page
-  // scans the complete year's payment evidence again in request-scoped runtimes.
-  {
-   const years=new Map()
-   for(const row of transfers){const year=row.fiscalYear||'unassigned';if(!years.has(year))years.set(year,[]);years.get(year).push(row)}
-   entry.cashRelationshipsByYear=Object.create(null)
-   entry.financialTotalsByYear=Object.fromEntries([...years].map(([year,rows])=>{
-    const cash=cashRelationshipAccumulator(),totals=summarizeOrganizationTransfers(rows,members,new Set(),cash.add)
-    entry.cashRelationshipsByYear[year]=cash.result()
-    return [year,totals]
-   }))
-  }
+  indexOrganizationCash(entry,transfers,members)
   entry.recordFiscalYears=Object.create(null)
   for(const index of entry.recordIndices)(entry.recordFiscalYears[data.relationships[index].fiscalYear||'unassigned']??=[]).push(index)
  }
  entries.forEach((entry,index)=>{for(const alias of new Set([entry.organization.id,entry.organization.slug].filter(Boolean))){if(Object.hasOwn(aliases,alias)&&aliases[alias]!==index)aliases[alias]=null;else aliases[alias]=index}})
  return {aliases,entries}
+}
+
+// Pinned releases and fresh exports derive cash from the same evidence rows.
+export function indexOrganizationCash(profile, transfers, members) {
+ const cash=cashRelationshipAccumulator()
+ profile.financialTotals=summarizeOrganizationTransfers(transfers,members,new Set(),cash.add)
+ profile.cashRelationships=cash.result()
+ const years=new Map()
+ for(const row of transfers){
+  const year=row.fiscalYear||'unassigned'
+  if(!years.has(year))years.set(year,[])
+  years.get(year).push(row)
+ }
+ profile.cashRelationshipsByYear=Object.create(null)
+ profile.financialTotalsByYear=Object.fromEntries([...years].map(([year,rows])=>{
+  const cash=cashRelationshipAccumulator()
+  const totals=summarizeOrganizationTransfers(rows,members,new Set(),cash.add)
+  profile.cashRelationshipsByYear[year]=cash.result()
+  return [year,totals]
+ }))
 }
 
 // Use the same consolidated external transfer totals for cards, node size and

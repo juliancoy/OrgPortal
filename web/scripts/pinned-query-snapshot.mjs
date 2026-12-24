@@ -1,6 +1,9 @@
-import {cp,mkdir,mkdtemp,readFile,readdir,rm} from 'node:fs/promises'
+import {cp,mkdir,mkdtemp,readFile,readdir,rm,writeFile} from 'node:fs/promises'
 import {dirname,join,resolve} from 'node:path'
 import {digestPaths,replaceDirectory} from './release-cache.mjs'
+import {readRows} from '../server/ecosystem-query.mjs'
+import {createArtifactBuffer} from '../server/ecosystem-artifact-buffer.mjs'
+import {indexOrganizationCash} from './organization-evidence.mjs'
 import {packFiscalMetrics} from './pack-fiscal-metrics.mjs'
 
 // Explicit code releases may retain a reviewed evidence snapshot. This is not
@@ -20,9 +23,34 @@ export async function installPinnedQuerySnapshot(source,target,expected){
  try{
   await cp(source,temporary,{recursive:true})
   if(await digestPaths(temporary,['.'])!==expected)throw Error('Pinned query snapshot changed while copying')
+  await indexPinnedCash(temporary,manifest.version)
   await packFiscalMetrics(temporary,manifest)
   await replaceDirectory(temporary,target)
  }finally{await rm(temporary,{recursive:true,force:true})}
  console.log(JSON.stringify({evidenceInput:'explicit-pinned-query',version:manifest.version,sha256:expected,generatedAt:manifest.generatedAt,exportedAt:manifest.transactionalCoverage.exportedAt}))
  return manifest
+}
+
+// Materialize payment summaries once, while the snapshot is on local disk.
+export async function indexPinnedCash(folder,version){
+ const profiles=join(folder,version,'organization-evidence')
+ const read=createArtifactBuffer(key=>readFile(join(folder,key),'utf8'))
+ const names=await readdir(profiles).catch(error=>{if(error.code==='ENOENT')return [];throw error})
+ for(const name of names.filter(name=>/^\d+\.json$/.test(name))){
+  const path=join(profiles,name),page=JSON.parse(await readFile(path,'utf8'))
+  let changed=false
+  for(const profile of page){
+   if(profile.cashRelationships&&profile.cashRelationshipsByYear)continue
+   const rows=await readRows(read,version,'relationships',profile.recordKinds.transfer||[])
+   const summary={}
+   indexOrganizationCash(summary,rows,profile.financialMembers||[profile.organization.id])
+   profile.cashRelationships=summary.cashRelationships
+   profile.cashRelationshipsByYear=summary.cashRelationshipsByYear
+   changed=true
+  }
+  if(!changed)continue
+  const output=JSON.stringify(page)
+  if(Buffer.byteLength(output)>16*1024*1024)throw Error(`Indexed evidence exceeds 16 MiB: ${name}`)
+  await writeFile(path,output)
+ }
 }

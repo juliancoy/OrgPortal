@@ -4,7 +4,6 @@ import {organizationNodeRadius,type MapNode,type MapPage,type PositionedNode,typ
 import {loadOrganizationMapLayout} from '../../features/ecosystem/organizationMapLayoutClient'
 import {volumeColor,volumeColorStops,volumeLabel} from '../../features/ecosystem/volume-color'
 import {nodeAmountLabel} from '../../features/ecosystem/node-financial-observations.js'
-import {createLabelGrid} from '../../features/ecosystem/label-layout.js'
 import {createNetworkCanvas,type CanvasView,type CanvasEdge} from '../../features/ecosystem/canvas-renderer.js'
 import {bindPlanarNavigation} from '../../features/ecosystem/planar-navigation.js'
 import {OrganizationFinancialBubbles} from './OrganizationFinancialTotals'
@@ -62,10 +61,10 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onS
   let visible=new Set<string>(),visibleEdges=new Set<string>(),edgeKeys=new Set<string>(),edges:CanvasEdge[]=[]
   let requested:MapPage|null=null,requestedStyle='',layoutAbort:AbortController|undefined,starting:Promise<void>|undefined,layoutPending=false,presented=false
   const buttons:HTMLButtonElement[]=[],layer=labelLayer.current!,projected={x:0,y:0,visible:false,depth:0}
-  const measure=document.createElement('canvas').getContext('2d')!,labelHeights=new Map<string,number>();measure.font='700 12px sans-serif'
+  const measure=document.createElement('canvas').getContext('2d')!,labelHeights=new Map<string,number>();measure.font=`700 12px ${getComputedStyle(layer).fontFamily}`
   const fullLabelHeight=(name:string,labelWidth:number)=>{
    const key=`${labelWidth}:${name}`;if(labelHeights.has(key))return labelHeights.get(key)!
-   let lines=1,line='';for(const word of name.split(/\s+/)){const next=line?`${line} ${word}`:word;if(measure.measureText(next).width>labelWidth-8){if(line)lines++;const parts=Math.max(1,Math.ceil(measure.measureText(word).width/(labelWidth-8)));lines+=parts-1;line=parts>1?'':word}else line=next}
+   let lines=1,line='';for(const word of name.split(/\s+/)){const next=line?`${line} ${word}`:word;if(measure.measureText(next).width>labelWidth-12){if(line)lines++;const parts=Math.max(1,Math.ceil(measure.measureText(word).width/(labelWidth-12)));lines+=parts-1;line=parts>1?'':word}else line=next}
    const height=lines*16+6;if(labelHeights.size>2000)labelHeights.clear();labelHeights.set(key,height);return height
   }
   let hoverTimer:ReturnType<typeof setTimeout>|undefined
@@ -95,10 +94,12 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onS
    if(gpu){if(!gpu.render())return}else planar?.render(view)
    if(!layoutPending)surface.dataset.ready='true'
    if(!presented){presented=true;setReady(true)}
-   const grid=createLabelGrid(showReceivedRef.current?48:28),rects:{x:number;y:number;w:number;h:number}[]=[];let placed=0
-   // Layout order already puts the selected anchor first. Reuse a bounded pool
-   // of buttons; camera movement changes styles without rebuilding React trees.
-   for(const node of nodes){
+   const rects:{x:number;y:number;w:number;h:number}[]=[];let placed=0
+   // Give the active node first choice of label position. Reuse a bounded
+   // button pool as the camera moves.
+   const active=byId.get(selected)
+   const labelOrder=active&&nodes[0]!==active?[active,...nodes.filter(node=>node!==active)]:nodes
+   for(const node of labelOrder){
     // Surface mode never adds floating labels in 3D. In 2D, native DOM
     // text preserves the complete name at every zoom level.
     if(titlePlacementRef.current==='surface'&&(spatial||planar?.hasSurfaceTitle(node.id)))continue
@@ -109,17 +110,17 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onS
     // Centered names wrap within their neighbor spacing instead of stretching
     // across the adjacent circle. Keep a readable minimum when zoomed far out.
     const spacing=onCircle?nodes.reduce((gap,other)=>other===node?gap:Math.min(gap,Math.hypot(other.x-node.x,other.y-node.y)*scale),Infinity):Infinity
-    const labelWidth=spatial?117:Math.min(220,Math.max(80,spacing-12),Math.max(80,width-16),Math.max(100,Math.ceil(measure.measureText(node.name).width)+12)),labelHeight=spatial?(showReceivedRef.current?48:28):fullLabelHeight(node.name,labelWidth)+(showReceivedRef.current?16:0)
-    if(!spatial){x=Math.max(labelWidth/2+4,Math.min(width-labelWidth/2-4,x));y=Math.max(onCircle?labelHeight/2:0,Math.min(height-(onCircle?labelHeight/2:labelHeight),y))}
-    const overlaps=(top:number)=>spatial?grid.overlaps(x,top,labelWidth):rects.some(r=>Math.abs(x-r.x)<(labelWidth+r.w)/2+8&&Math.abs(top+(onCircle?0:labelHeight/2)-r.y)<(labelHeight+r.h)/2+6)
-    if(!focus&&overlaps(y)){
+    const labelWidth=spatial?125:Math.min(220,Math.max(80,spacing-12),Math.max(80,width-16),Math.max(100,Math.ceil(measure.measureText(node.name).width)+12)),labelHeight=spatial?(showReceivedRef.current?48:28):fullLabelHeight(node.name,labelWidth)+(showReceivedRef.current?16:0)
+    x=Math.max(labelWidth/2+4,Math.min(width-labelWidth/2-4,x))
+    if(!spatial)y=Math.max(onCircle?labelHeight/2:0,Math.min(height-(onCircle?labelHeight/2:labelHeight),y))
+    const overlaps=(top:number)=>rects.some(r=>Math.abs(x-r.x)<(labelWidth+r.w)/2+8&&Math.abs(top+(onCircle?0:labelHeight/2)-r.y)<(labelHeight+r.h)/2+6)
+    if(overlaps(y)){
      // Keep branch junctions identifiable when their lower label meets the
      // anchor's label. Try above the marker before yielding to nearby leaves.
      const above=spatial?y-labelHeight-20:(node.y-view.y)*height/view.h-node.renderRadius*scale-labelHeight-8
      if(!onCircle&&(node.hubChildren||!spatial)&&above>=0&&!overlaps(above))y=above
-     else if(spatial||width<=600)continue
+     else continue
     }
-    grid.add(x,y,labelWidth)
     rects.push({x,y:y+(onCircle?0:labelHeight/2),w:labelWidth,h:labelHeight})
     let button=buttons[placed]
     if(!button){button=document.createElement('button');button.type='button';button.addEventListener('click',()=>controls.current?.focus(button.dataset.nodeId!),{signal:abort.signal});const inspect=()=>{clearTimeout(hoverTimer);if(inspectEnabled.current)setHoveredId(button.dataset.nodeId||null)};button.addEventListener('pointerenter',inspect,{signal:abort.signal});button.addEventListener('focus',inspect,{signal:abort.signal});buttons.push(button);layer.append(button)}
@@ -131,12 +132,13 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onS
      if(received){const amount=document.createElement('span');amount.className='organization-ecomap-label-amount';amount.textContent=received;button.append(amount)}
      button.title=(colorSchemeRef.current==='volume'?`${node.name} · ${volumeLabel(node.financialAmount)}`:node.name)+(received?` · ${received}`:'');button.setAttribute('aria-label',node.name)
     }
-    button.hidden=false;button.classList.toggle('focus',focus);button.classList.toggle('on-circle',onCircle);button.style.width=!spatial?`${labelWidth}px`:'';button.style.left=`${Math.round(x)}px`;button.style.top=`${Math.round(y)}px`
+    button.hidden=false;button.classList.toggle('focus',focus);button.classList.toggle('on-circle',onCircle);button.style.width=`${labelWidth}px`;button.style.left=`${Math.round(x)}px`;button.style.top=`${Math.round(y)}px`
     if(++placed>=45)break
    }
    for(let i=placed;i<buttons.length;i++)buttons[i].hidden=true
   }
   const schedule=()=>{if(!abort.signal.aborted&&!frame)frame=requestAnimationFrame(draw)}
+  void document.fonts.ready.then(()=>{labelHeights.clear();schedule()})
   const finishTransition=()=>{
    if(!transition)return
    nodes.forEach((node,i)=>Object.assign(node,transition!.to[i]));if(transition.viewTo&&!spatial)view={...transition.viewTo};transition=null;dirty=true;delete surface.dataset.transitioning

@@ -32,10 +32,26 @@ test('explicit query snapshots preserve provenance and reject damage without rep
  const source=join(root,'source'),target=join(root,'target'),version='a'.repeat(24)
  await mkdir(join(source,version),{recursive:true});await mkdir(target)
  const manifest={version,organizationEvidenceIndexVersion:1,generatedAt:'2026-11-24T00:00:00Z',transactionalCoverage:{exportedAt:'2026-11-23T23:59:00Z'}}
+ const profiles=join(source,version,'organization-evidence'),relationships=join(source,version,'relationships')
+ await mkdir(profiles);await mkdir(relationships)
+ const financialTotals={currencies:[{currency:'USD',received:0,disbursed:12}],missingAmounts:0}
+ await writeFile(join(profiles,'0.json'),JSON.stringify([{organization:{id:'agency'},recordKinds:{transfer:[0,1,2]},financialTotals}]))
+ await writeFile(join(relationships,'0.json'),JSON.stringify([
+  {id:'payment',source:'agency',target:'vendor',amount:15,currency:'USD',kind:'transfer',fiscalYear:2025},
+  {id:'adjustment',source:'agency',target:'vendor',amount:-3,currency:'USD',kind:'transfer',fiscalYear:2025},
+  {id:'voided',source:'agency',target:'vendor',amount:100,currency:'USD',kind:'transfer',status:'voided',fiscalYear:2024},
+ ]))
  await writeFile(join(source,'manifest.json'),JSON.stringify(manifest));await writeFile(join(source,version,'data.json'),'[]')
  const digest=await digestPaths(source,['.'])
  await installPinnedQuerySnapshot(source,target,digest)
  assert.deepEqual(JSON.parse(await readFile(join(target,'manifest.json'),'utf8')),manifest)
+ const [profile]=JSON.parse(await readFile(join(target,version,'organization-evidence','0.json'),'utf8'))
+ const cash={vendor:{receivedUsd:12,disbursedUsd:null,missingAmounts:0}}
+ assert.deepEqual(profile.cashRelationships,cash)
+ assert.deepEqual(profile.cashRelationshipsByYear,{'2024':{},'2025':cash})
+ assert.deepEqual(profile.financialTotals,financialTotals)
+ assert.equal(JSON.parse(await readFile(join(profiles,'0.json'),'utf8'))[0].cashRelationships,undefined)
+
  await assert.rejects(installPinnedQuerySnapshot(source,target,''),/requires/)
  await writeFile(join(source,version,'data.json'),'[1]')
  await assert.rejects(installPinnedQuerySnapshot(source,target,digest),/checksum mismatch/)
