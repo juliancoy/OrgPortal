@@ -33,11 +33,11 @@ export function matching(index,params){
  if((from&&!validDate(from))||(to&&!validDate(to))||(from&&to&&from>to))throw new Error('Invalid date range')
  return ids.filter(i=>{const r=index.rows[i];return (!q||r.search.includes(q))&&(!from||(r.date&&r.date>=from))&&(!to||(r.date&&r.date.slice(0,10)<=to))})
 }
-export async function readRows(read,version,collection,ids){
- const pages=[...new Set(ids.map(i=>Math.floor(i/PAGE_SIZE)))];
+export async function readRows(read,version,collection,ids,pageSize=PAGE_SIZE){
+ const pages=[...new Set(ids.map(i=>Math.floor(i/pageSize)))];
  const loaded=new Map(),queue=[...pages]
  await Promise.all(Array.from({length:Math.min(6,queue.length)},async()=>{while(queue.length){const page=queue.shift();loaded.set(page,await read(`${version}/${collection}/${page}.json`))}}))
- return ids.map(i=>loaded.get(Math.floor(i/PAGE_SIZE))[i%PAGE_SIZE])
+ return ids.map(i=>loaded.get(Math.floor(i/pageSize))[i%pageSize])
 }
 export async function queryEcosystem(read,section,params){
  const manifest=await read('manifest.json'),version=manifest.version

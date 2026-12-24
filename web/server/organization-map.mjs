@@ -10,6 +10,17 @@ import {receivedUsdFromTotals,disbursedUsdFromTotals} from '../src/features/ecos
 // snapshot. The raw topology + search indexes exceed the artifact cache budget;
 // rereading them for every 250-node page caused repeated parsing and GC.
 const depth=params=>Object.fromEntries(['parentDepth','childDepth'].map(key=>{const value=params.get(key)??'1';if(!/^[123]$/.test(value))throw Error(`Invalid ${key}`);return [key,Number(value)]}))
+export const MAP_METRIC_PAGE_SIZE=1000
+// Cache completed identity indexes only. Pending asset reads belong to their request.
+const projections=new WeakMap()
+async function mapIdentityIndex(read,version){
+ const cached=projections.get(read)
+ if(cached?.version===version)return cached.rows
+ const rows=await read(`${version}/organization-map/nodes.json`)
+ if(!Array.isArray(rows))throw Error('Invalid organization map projection')
+ projections.set(read,{version,rows})
+ return rows
+}
 const readers=new WeakMap(),maxBytes=16*1024*1024,maxEntries=12
 const projectOrganization=(org,amount,receivedUsd,disbursedUsd,financialObservations=[])=>({id:org.id,name:org.name,slug:org.portalSlug||null,category:org.category||'general',type:org.type||'',financialAmount:Number.isFinite(amount)&&amount>=0?amount:null,receivedUsd:Number.isFinite(receivedUsd)?receivedUsd:null,disbursedUsd:Number.isFinite(disbursedUsd)?disbursedUsd:null,financialObservations})
 async function hiddenYearParent(read,readRows,manifest,params){
@@ -20,7 +31,11 @@ async function hiddenYearParent(read,readRows,manifest,params){
  // Batch them so a large source list does not become one unbounded response.
  const score=node=>Number.isFinite(node?.networkMetrics?.amount)&&node.networkMetrics.amount>=0?node.networkMetrics.amount:-1
  for(let offset=0;offset<(map.parentPositions?.length||0);offset+=100){
-  for(const org of await readRows(read,manifest.version,'organizations',map.parentPositions.slice(offset,offset+100))){
+  const positions=map.parentPositions.slice(offset,offset+100)
+  const organizations=await mapOrganizations(read,readRows,manifest,positions)
+  const compactMetrics=manifest.organizationMapDetails?await readRows(read,manifest.version,'organization-map/all',positions,MAP_METRIC_PAGE_SIZE):null
+  for(const [i,organization] of organizations.entries()){
+   const org=compactMetrics?{...organization,networkMetrics:compactMetrics[i]}:organization
    if(!best||score(org)>score(best)||score(org)===score(best)&&org.id.localeCompare(best.id)<0)best=org
   }
  }
@@ -40,6 +55,11 @@ async function neighborhood(read,readRows,manifest,params){
  })
  cache.pending.set(key,request);try{return await request}finally{cache.pending.delete(key)}
 }
+async function mapOrganizations(read,readRows,manifest,positions){
+ if(!manifest.organizationMapDetails)return readRows(read,manifest.version,'organizations',positions)
+ const rows=await mapIdentityIndex(read,manifest.version)
+ return positions.map(index=>rows[index])
+}
 // A bounded directed neighborhood, compacted by ordered pair without summing money.
 export async function organizationMap(read, readRows, manifest, params, meta) {
  const handle=params.get('org')
@@ -53,9 +73,12 @@ export async function organizationMap(read, readRows, manifest, params, meta) {
  // A small request must not fetch every organization's full evidence metrics.
  const fy=params.get('fy')
  const supported=fy&&fy!=='all'&&(fy==='unassigned'||manifest.fiscalYears?.map(String).includes(fy))
- const metrics=supported?await readFiscalMetricShards(read,manifest,fy,selected):null
- const organizations=(await readRows(read,manifest.version,'organizations',selected)).map((org,i)=>{
-  const metric=fy&&fy!=='all'?metrics?.get(Math.floor(selected[i]/100))?.[selected[i]%100]:org.networkMetrics
+ const compact=Boolean(manifest.organizationMapDetails)
+ const metrics=supported&&!compact?await readFiscalMetricShards(read,manifest,fy,selected):null
+ const compactMetrics=compact&&(supported||!fy||fy==='all')?await readRows(read,manifest.version,`organization-map/${fy||'all'}`,selected,MAP_METRIC_PAGE_SIZE):null
+ const organizations=(await mapOrganizations(read,readRows,manifest,selected)).map((org,i)=>{
+  const position=selected[i]
+  const metric=compact?compactMetrics?.[i]:fy&&fy!=='all'?metrics?.get(Math.floor(position/100))?.[position%100]:org.networkMetrics
   const node=projectOrganization(org,metric?.amount,metric?.receivedUsd,metric?.disbursedUsd,metric?.financialObservations)
   if(org.id!==map.anchor?.id)node.relationshipCash={anchorId:map.anchor.id,...(map.cashRelationships?.[org.id]||{receivedUsd:null,disbursedUsd:null,missingAmounts:0})}
   return node
@@ -73,7 +96,8 @@ async function buildNeighborhood(read,readRows,manifest,params){
  const version=manifest.version
  const profile=await organizationGroup(read,readRows,manifest,params)
  if(!profile)return {anchor:null,positions:[],relationships:[],incoming:0,outgoing:0}
- const selected=profile.organization.id,topology=await readTopology(read,version),index=await read(`${version}/organizations/index.json`)
+ const selected=profile.organization.id,topology=await readTopology(read,version)
+ const indexedNodes=manifest.organizationMapDetails?await mapIdentityIndex(read,version):(await read(`${version}/organizations/index.json`)).rows
  const members=new Set(profile.members.map(member=>member.id))
  const nodeId=value=>typeof value==='number'?topology.nodeIds[value]:value
  const {parentDepth,childDepth}=depth(params)
@@ -137,7 +161,7 @@ async function buildNeighborhood(read,readRows,manifest,params){
   }
  }
  const ids=[...neighbors].sort();ids.push(selected)
- const positions=new Map(index.rows.map((row,i)=>[row.id,i]))
+ const positions=new Map(indexedNodes.map((row,i)=>[row.id,i]))
  if(ids.some(id=>!positions.has(id)))throw Error('Organization map contains an unresolved endpoint')
  ids.pop()
  return {anchor:{id:selected,position:positions.get(selected)},financialTotals,cashRelationships,ids,positions:ids.map(id=>positions.get(id)),parentPositions:[...incoming].sort().map(id=>positions.get(id)),relationships:[...pairs.values()],incoming:incoming.size,outgoing:outgoing.size}

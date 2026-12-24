@@ -31,6 +31,19 @@ test('a single map page reads only its visible organization detail shards',async
  assert.equal(body.organizations.length,2)
  assert(calls.filter(key=>/\/organizations\/\d+\.json$/.test(key)).length<=2,'hidden detail shards must remain lazy')
 })
+test('compact map assets preserve the response without reading full organization shards',async()=>{
+ const f=fixture(600),calls=[]
+ const read=async key=>{
+  calls.push(key)
+  if(key==='manifest.json')return {...await f.read(key),organizationMapDetails:1}
+  if(key.endsWith('/organization-map/nodes.json'))return f.organizations.map(({networkMetrics,...org})=>org)
+  if(key.endsWith('/organization-map/all/0.json'))return f.organizations.map(org=>org.networkMetrics)
+  return f.read(key)
+ }
+ const params={limit:'100'}
+ assert.deepEqual(await query(read,params),await query(f.read,params))
+ assert(!calls.some(key=>key.includes('/organizations/')))
+})
 test('node volume uses the master financial metric, preserving missing and zero without summing pair counts',async()=>{
  const f=fixture()
  f.organizations.find(n=>n.id==='a').networkMetrics.amount=123456

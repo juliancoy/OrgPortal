@@ -4,6 +4,7 @@ import {digestPaths,replaceDirectory} from './release-cache.mjs'
 import {readRows} from '../server/ecosystem-query.mjs'
 import {createArtifactBuffer} from '../server/ecosystem-artifact-buffer.mjs'
 import {indexOrganizationCash} from './organization-evidence.mjs'
+import {indexOrganizationMapDetails} from './organization-map-details.mjs'
 import {packFiscalMetrics} from './pack-fiscal-metrics.mjs'
 
 // Explicit code releases may retain a reviewed evidence snapshot. This is not
@@ -24,7 +25,12 @@ export async function installPinnedQuerySnapshot(source,target,expected){
   await cp(source,temporary,{recursive:true})
   if(await digestPaths(temporary,['.'])!==expected)throw Error('Pinned query snapshot changed while copying')
   await indexPinnedCash(temporary,manifest.version)
-  await packFiscalMetrics(temporary,manifest)
+  const packed=await packFiscalMetrics(temporary,manifest)
+  if(!packed.organizationMapDetails){
+   const versionFolder=join(temporary,manifest.version)
+   const indexed=await indexOrganizationMapDetails(versionFolder,versionFolder,packed)
+   if(indexed!==packed)await writeFile(join(temporary,'manifest.json'),JSON.stringify(indexed))
+  }
   await replaceDirectory(temporary,target)
  }finally{await rm(temporary,{recursive:true,force:true})}
  console.log(JSON.stringify({evidenceInput:'explicit-pinned-query',version:manifest.version,sha256:expected,generatedAt:manifest.generatedAt,exportedAt:manifest.transactionalCoverage.exportedAt}))

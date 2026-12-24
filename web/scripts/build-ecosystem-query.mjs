@@ -1,3 +1,4 @@
+import {indexOrganizationMapDetails} from './organization-map-details.mjs'
 import {writePackedTopology} from '../server/topology.mjs'
 import {organizationEvidenceProfiles,consolidatedFinancialMetrics} from './organization-evidence.mjs'
 import {replaceDirectory} from './release-cache.mjs'
@@ -31,7 +32,7 @@ export async function buildEcosystemQuery({source=process.env.ORGPORTAL_ECOSYSTE
  }
  const sourceFolder=new URL('src/features/ecosystem/',root)
  for(const name of (await readdir(sourceFolder)).filter(n=>/\.(?:js|ts|json)$/.test(n)).sort())hash.update(await readFile(new URL(name,sourceFolder)))
- for(const name of ['organization-evidence.mjs','source-agency-references.mjs','maryland-agency-references.mjs','unified-ecosystem.mjs'])hash.update(await readFile(new URL(name,import.meta.url)));
+ for(const name of ['organization-map-details.mjs','organization-evidence.mjs','source-agency-references.mjs','maryland-agency-references.mjs','unified-ecosystem.mjs'])hash.update(await readFile(new URL(name,import.meta.url)));
  hash.update(await readFile(new URL('server/organization-financial-totals.mjs',root)))
  hash.update(await readFile(new URL('server/topology.mjs',root)))
  hash.update(await readFile(new URL(import.meta.url)));hash.update(await readFile(new URL('server/ecosystem-query.mjs',root)))
@@ -148,7 +149,7 @@ export async function buildEcosystemQuery({source=process.env.ORGPORTAL_ECOSYSTE
   topology.adjacency=Object.fromEntries(Object.entries(topology.adjacency).map(([id,neighbors])=>[id,neighbors.map(n=>ids.get(n))]))
  }
  await writePackedTopology(topology,write)
- const manifest={version,organizationEvidenceIndexVersion:1,temporalIndexVersion:1,fiscalYears,dateCoverage:dateCoverage(data.relationships),generatedAt:new Date().toISOString(),governmentCoverage:data.governmentCoverage,marylandBudgetCoverage:data.marylandBudgetCoverage,nonprofitCoverage:data.statementCoverage?{...data.nonprofitCoverage,profileCount:data.nonprofitProfiles.length,scope:[data.nonprofitCoverage?.scope,data.statementCoverage.scope].filter(Boolean).join(' '),retrievedAt:data.statementCoverage.retrievedAt}:data.nonprofitCoverage,transactionalCoverage:{datasetId:snapshot.datasetId,exportedAt:snapshot.exportedAt,...data.transactionalCoverage},totals:{organizations:organizations.length,relationships:edges.length},metricMax:{connections:Math.max(1,...Object.values(topology.degree)),incoming:Math.max(1,...analysis.incoming.values()),outgoing:Math.max(1,...analysis.outgoing.values())},groups,performance:performanceMeta}
+ const manifest=await indexOrganizationMapDetails(fileURLToPath(temp),fileURLToPath(temp),{version,organizationEvidenceIndexVersion:1,temporalIndexVersion:1,fiscalYears,dateCoverage:dateCoverage(data.relationships),generatedAt:new Date().toISOString(),governmentCoverage:data.governmentCoverage,marylandBudgetCoverage:data.marylandBudgetCoverage,nonprofitCoverage:data.statementCoverage?{...data.nonprofitCoverage,profileCount:data.nonprofitProfiles.length,scope:[data.nonprofitCoverage?.scope,data.statementCoverage.scope].filter(Boolean).join(' '),retrievedAt:data.statementCoverage.retrievedAt}:data.nonprofitCoverage,transactionalCoverage:{datasetId:snapshot.datasetId,exportedAt:snapshot.exportedAt,...data.transactionalCoverage},totals:{organizations:organizations.length,relationships:edges.length},metricMax:{connections:Math.max(1,...Object.values(topology.degree)),incoming:Math.max(1,...analysis.incoming.values()),outgoing:Math.max(1,...analysis.outgoing.values())},groups,performance:performanceMeta})
  await mkdir(folder,{recursive:true});try{if(process.env.ORGPORTAL_REBUILD_ECOSYSTEM==='1')await replaceDirectory(fileURLToPath(temp),fileURLToPath(target));else await rename(temp,target)}catch(error){if(!['EEXIST','ENOTEMPTY'].includes(error.code))throw error;await rm(temp,{recursive:true,force:true})}
  const manifestTemp=new URL(`manifest-${version}-${randomUUID()}.tmp`,folder);await writeFile(manifestTemp,JSON.stringify(manifest));await rename(manifestTemp,new URL('manifest.json',folder))
  const versions=(await readdir(folder)).filter(name=>/^[a-f0-9]{24}$/.test(name)&&name!==version)
