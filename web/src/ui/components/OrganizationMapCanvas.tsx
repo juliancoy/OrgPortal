@@ -17,14 +17,14 @@ const incomingColor=0x9b59d0,outgoingColor=0xd55e00
 const colors:Record<string,number>={ecosystem:0x16847d,company:0x357db7,health:0xc76e57,university:0x8564b3,funding:0xad7b26,general:0x77878c,'state-government':0xa54161,'federal-government':0x234c8c}
 type Controls={zoom:(factor:number)=>void;fit:()=>void;focus:(id:string)=>void;open:(node:MapNode)=>void;stopFocus:()=>void}
 export type OrganizationMapMode='2d'|'3d'
-function savedTitlePlacement(){try{return localStorage.getItem('organization-map-title-placement')==='surface'?'surface':'floating'}catch{return 'floating'}}
+function savedTitlePlacement(){try{const value=localStorage.getItem('organization-map-title-placement');return value==='floating'||value==='surface'?value:undefined}catch{return undefined}}
 function savedReceivedAmounts(){try{const value=localStorage.getItem('organization-map-show-received');return value===null?undefined:value==='true'}catch{return undefined}}
 function savedHubView(){try{const value=JSON.parse(localStorage.getItem('organization-map-hub-view')||'{}');return {layout:value.layout==='hubs'?'hubs' as const:'radial' as const,hubSpacing:[.8,1,1.5].includes(value.hubSpacing)?Number(value.hubSpacing):1}}catch{return {layout:'radial' as const,hubSpacing:1}}}
 export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onSelect,initialView,yearControl,depthControls}:{yearControl?:ReactNode;depthControls?:ReactNode;initialView:OrganizationMapView;data:MapPage;mode:OrganizationMapMode;onModeChange:(mode:OrganizationMapMode)=>void;onResetFilters:()=>void;onSelect:(node:MapNode,view:OrganizationMapView)=>void}){
  const [layout,setLayout]=useState<OrganizationMapLayoutStyle>(initialView.layout||savedHubView().layout),[hubSpacing,setHubSpacing]=useState(initialView.hubSpacing||savedHubView().hubSpacing)
  const layoutOptions=useRef({layout,hubSpacing});layoutOptions.current={layout,hubSpacing}
  useEffect(()=>{try{localStorage.setItem('organization-map-hub-view',JSON.stringify({layout,hubSpacing}))}catch{/* Storage may be disabled. */}},[layout,hubSpacing])
- const [titlePlacement,setTitlePlacement]=useState<'floating'|'surface'>(initialView.titlePlacement||savedTitlePlacement),titlePlacementRef=useRef(titlePlacement)
+ const [titlePlacement,setTitlePlacement]=useState<'floating'|'surface'>(()=>savedTitlePlacement()??initialView.titlePlacement??'surface'),titlePlacementRef=useRef(titlePlacement)
  titlePlacementRef.current=titlePlacement
  const [showReceived,setShowReceived]=useState(()=>savedReceivedAmounts()??initialView.showReceived??false),showReceivedRef=useRef(showReceived)
  showReceivedRef.current=showReceived
@@ -269,7 +269,7 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onS
    localStorage.removeItem('organization-map-show-received')
    localStorage.removeItem('organization-map-hub-view')
   }catch{/* Reset the live map even when browser storage is unavailable. */}
-  setLayout('radial');setHubSpacing(1);setTitlePlacement('floating');setShowReceived(false);setColorScheme('category')
+  setLayout('radial');setHubSpacing(1);setTitlePlacement('surface');setShowReceived(false);setColorScheme('category')
   setNavigation('orbit');setSpeed(1);setSearch('');setHoveredId(null);setInspectedId(data.anchor);setInspectorCollapsed(false)
   controls.current?.stopFocus();controls.current?.fit();onResetFilters();onModeChange('2d')
   setUsedFallback(false)
