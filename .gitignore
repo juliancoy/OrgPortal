@@ -35,6 +35,7 @@ logs/
 **/.pnpm-store/
 .local/
 /.local-reports/
+*.test-log.jsonl.lock
 
 # OS / editor files
 .DS_Store

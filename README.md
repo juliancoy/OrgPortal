@@ -369,12 +369,18 @@ With the local Docker deployment running, open restricted local features without
 entering a password:
 
 ```sh
+./local-portal                  # Resume the localhost stack; open the network as local admin
 ./local-login                   # Local portal member; opens research
 ./local-login --admin           # Local system administrator; opens /admin
 ./local-login --admin --next /ecosystem/network/3d
 ```
 
-The helper checks the loopback gateway and its identity/database Docker containers,
+Stopped portal services resume automatically in dependency order without rebuilding
+or replacing their data. `--no-start` instead requires a running stack. First-time
+setup still uses `../run.py --login admin`.
+
+The helper checks the local Docker socket, loopback-only published ports, gateway,
+and its identity/database Docker containers,
 creates a persistent synthetic account, and opens a short-lived, one-use localhost
 link in your normal browser. The link installs a normal secure, HTTP-only session
 cookie; session tokens are never placed in URLs or written to disk. The session

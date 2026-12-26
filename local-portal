@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Open the authenticated localhost portal, resuming its existing Docker services.
+set -euo pipefail
+exec "$(dirname -- "${BASH_SOURCE[0]}")/local-login" --admin --next /ecosystem/network "$@"
