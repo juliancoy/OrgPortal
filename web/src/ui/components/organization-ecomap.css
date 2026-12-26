@@ -4,7 +4,7 @@
 .organization-ecomap-heading p,.organization-ecomap p { margin:.5rem 0; }
 .organization-ecomap-heading>a { white-space:nowrap; }
 .organization-ecomap > .organization-ecomap-year { max-width:14rem; }
-.organization-ecomap-controls > .organization-ecomap-settings { grid-template-columns:repeat(2,minmax(0,10rem)); }
+.organization-ecomap-controls > .organization-ecomap-primary { grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); }
 .organization-ecomap-settings-panel summary { cursor:pointer; width:fit-content; padding:.2rem 0; font-size:.85rem; }
 .organization-ecomap-settings-panel[open] summary { margin-bottom:.5rem; }
 .organization-ecomap-fallback { font-size:.85rem; color:var(--text-secondary); }
@@ -20,7 +20,7 @@
 .organization-ecomap-controls label { display:grid; align-items:start; gap:.2rem; min-width:0; margin:0; font-size:.8rem; color:var(--text-secondary); }
 .organization-ecomap-controls select,.organization-ecomap-controls input { width:100%; min-width:0; max-width:100%; min-height:36px; padding:.4rem .6rem; margin:0; font-size:.875rem; }
 .organization-ecomap-year { display:grid; gap:.2rem; margin:.5rem 0; }
-.organization-ecomap-actions { display:flex; align-items:center; gap:.75rem; }
+.organization-ecomap-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
 .organization-ecomap-controls .organization-ecomap-find { display:flex; align-items:center; gap:.5rem; flex:1; max-width:32rem; white-space:nowrap; }
 .organization-ecomap-controls .organization-ecomap-speed { display:flex; align-items:center; gap:.4rem; white-space:nowrap; }
 .organization-ecomap-speed select { width:4.5rem; }
@@ -28,6 +28,19 @@
 .organization-ecomap-reset-status { font-size:.8rem; color:var(--text-secondary); }
 .organization-ecomap-zoom { display:flex; align-items:center; gap:.3rem; }
 .organization-ecomap-zoom button { min-height:36px; min-width:36px; padding:.35rem .65rem; font-size:.85rem; }
+.organization-ecomap-controls button,.organization-ecomap-controls select,.organization-ecomap-controls input { min-height:44px; }
+.organization-ecomap-controls button { white-space:normal; }
+.organization-ecomap-controls .organization-ecomap-find { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.25rem .4rem; flex-basis:260px; white-space:normal; }
+.organization-ecomap-find input { grid-column:1; }
+.organization-ecomap-find button { grid-column:2; grid-row:2; }
+.organization-ecomap-zoom { flex-wrap:wrap; }
+.organization-ecomap-controls .organization-ecomap-navigation-hint { margin:0; font-size:.8rem; color:var(--text-secondary); }
+.organization-ecomap-advanced { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:.65rem; }
+.organization-ecomap-advanced fieldset { min-width:0; margin:0; padding:.65rem; border:1px solid var(--border); border-radius:8px; }
+.organization-ecomap-advanced legend { padding:0 .25rem; font-size:.85rem; font-weight:600; }
+.organization-ecomap-advanced p { font-size:.75rem; color:var(--text-secondary); }
+.organization-ecomap-reset-row { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; margin-top:.65rem; font-size:.75rem; color:var(--text-secondary); }
+.organization-ecomap-reset-row .organization-ecomap-reset { margin-left:0; }
 .organization-ecomap-help { margin:.35rem 0 .5rem; font-size:.8rem; color:var(--text-secondary); }
 .organization-ecomap-help summary { cursor:pointer; width:fit-content; padding:.2rem 0; color:var(--text-primary); }
 .organization-ecomap-help summary span { margin-left:.6rem; color:var(--text-secondary); font-size:.75rem; }
@@ -71,7 +84,8 @@
  .organization-ecomap-settings { grid-template-columns:repeat(2,minmax(0,1fr)); }
  .organization-ecomap-actions { flex-wrap:wrap; gap:.4rem; }
  .organization-ecomap-controls .organization-ecomap-find { flex-basis:100%; max-width:none; }
- .organization-ecomap-controls input { flex:1; width:140px; }
+ .organization-ecomap-controls input { width:100%; }
+ .organization-ecomap-primary label:has(select[aria-label='Navigation']) { grid-column:1 / -1; }
  .organization-ecomap-controls select,.organization-ecomap-controls input,.organization-ecomap-zoom button { min-height:44px; }
  .organization-ecomap-zoom button { min-width:44px; }
  .organization-ecomap-help summary { padding:.65rem 0; }

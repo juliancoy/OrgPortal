@@ -278,27 +278,31 @@ export function OrganizationMapCanvas({data,mode,onModeChange,onResetFilters,onS
  }
  return <>
   <div className="organization-ecomap-controls">
-   <div className="organization-ecomap-settings">
+   <div className="organization-ecomap-settings organization-ecomap-primary" role="group" aria-label="Map display">
    {yearControl}
-   <label>Map mode<select aria-label="Map mode" ref={modeSelect} value={mode} onChange={event=>{setUsedFallback(false);onModeChange(event.target.value as OrganizationMapMode)}}><option value="2d">2D</option><option value="3d">3D</option></select></label>
+   <label>View<select aria-label="Map mode" ref={modeSelect} value={mode} onChange={event=>{setUsedFallback(false);onModeChange(event.target.value as OrganizationMapMode)}}><option value="2d">2D · flat map</option><option value="3d">3D · spheres</option></select></label>
+   <label>Labels<select aria-label="Title placement" value={titlePlacement} onChange={event=>{const value=event.target.value as 'floating'|'surface';setTitlePlacement(value);try{localStorage.setItem('organization-map-title-placement',value)}catch{/* Storage may be disabled. */}}}><option value="surface">{mode==='2d'?'On circles':'On spheres'}</option><option value="floating">Beside markers</option></select></label>
+   <label>Dollar amounts<select aria-label="Node amounts" value={showReceived?'show':'hide'} onChange={event=>{const value=event.target.value==='show';setShowReceived(value);try{localStorage.setItem('organization-map-show-received',String(value))}catch{/* Storage may be disabled. */}}}><option value="hide">Hide amounts</option><option value="show">Show USD amounts</option></select></label>
+   {mode==='3d'&&<label>Mouse movement<select aria-label="Navigation" value={navigation} onChange={event=>{setNavigation(event.target.value as 'orbit'|'fly');controls.current?.stopFocus();canvas.current?.focus({preventScroll:true})}}><option value="orbit">Rotate around selection</option><option value="fly">Look around freely</option></select></label>}
    </div>
-   <details className="organization-ecomap-settings-panel"><summary>Map settings</summary>
-   <div className="organization-ecomap-settings">
-   {depthControls}
-   <label>Layout<select aria-label="Map layout" value={layout} onChange={event=>setLayout(event.target.value as OrganizationMapLayoutStyle)}><option value="radial">Radial</option><option value="hubs">Hub particles</option></select></label>
-   {layout==='hubs'&&<label>Hub spacing<select aria-label="Hub spacing" value={hubSpacing} onChange={event=>setHubSpacing(Number(event.target.value))}><option value={.8}>Compact</option><option value={1}>Balanced</option><option value={1.5}>Spread out</option></select></label>}
-   <label>Color by<select aria-label="Color by" value={colorScheme} onChange={event=>setColorScheme(event.target.value as OrganizationMapColorScheme)}><option value="category">Category</option><option value="volume">Dollar volume</option></select></label>
-   <label>Titles<select aria-label="Title placement" value={titlePlacement} onChange={event=>{const value=event.target.value as 'floating'|'surface';setTitlePlacement(value);try{localStorage.setItem('organization-map-title-placement',value)}catch{/* Storage may be disabled. */}}}><option value="floating">Floating labels</option><option value="surface">{mode==='2d'?'On circles':'On spheres'}</option></select></label>
-   <label>Amounts USD<select aria-label="Node amounts" value={showReceived?'show':'hide'} onChange={event=>{const value=event.target.value==='show';setShowReceived(value);try{localStorage.setItem('organization-map-show-received',String(value))}catch{/* Storage may be disabled. */}}}><option value="hide">Hidden</option><option value="show">Show amounts</option></select></label>
-   {mode==='3d'&&<label>Navigation<select aria-label="Navigation" value={navigation} onChange={event=>{setNavigation(event.target.value as 'orbit'|'fly');controls.current?.stopFocus();canvas.current?.focus({preventScroll:true})}}><option value="orbit">Orbit selection</option><option value="fly">Free fly</option></select></label>}
-   <label className="organization-ecomap-speed">Speed<select aria-label="Navigation speed" value={speed} onChange={event=>setSpeed(Number(event.target.value))}><option value={.25}>0.25×</option><option value={1}>1×</option><option value={3}>3×</option></select></label>
-   </div>
-   </details>
    <div className="organization-ecomap-actions">
-   <label className="organization-ecomap-find">Find a node<input type="search" maxLength={128} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search all nodes"/></label>
-   <div className="organization-ecomap-zoom" role="group" aria-label="Map zoom"><button disabled={!ready} onClick={()=>run(()=>controls.current?.zoom(1/1.5))} aria-label="Zoom in on organization map">+</button><button disabled={!ready} onClick={()=>run(()=>controls.current?.zoom(1.5))} aria-label="Zoom out on organization map">−</button><button disabled={!ready} onClick={()=>run(()=>controls.current?.fit())} aria-label="Fit all connections">Fit</button></div>
-   <button type="button" className="organization-ecomap-reset" onClick={resetMap}>Reset map</button>
+   <label className="organization-ecomap-find">Find organization<input aria-label="Find a node" type="search" maxLength={128} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search organizations"/>{search&&<button type="button" aria-label="Clear organization search" onClick={()=>setSearch('')}>Clear</button>}</label>
+   <div className="organization-ecomap-zoom" role="group" aria-label="Map zoom"><button disabled={!ready} onClick={()=>run(()=>controls.current?.zoom(1/1.5))} aria-label="Zoom in on organization map" title="Zoom in">+</button><button disabled={!ready} onClick={()=>run(()=>controls.current?.zoom(1.5))} aria-label="Zoom out on organization map" title="Zoom out">−</button><button disabled={!ready} onClick={()=>run(()=>controls.current?.fit())} aria-label="Fit all connections" title="Fit the loaded connections without changing filters">Show all connections</button></div>
+   <button type="button" disabled={!ready||!data.anchor} onClick={()=>run(()=>{if(data.anchor)controls.current?.focus(data.anchor)})}>Center selection</button>
    </div>
+   <p className="organization-ecomap-navigation-hint">{mode==='2d'?'Drag to move':'Drag to '+(navigation==='orbit'?'rotate':'look around')} · Scroll to zoom · Click {mode==='2d'?'a circle':'a sphere'} to open its organization</p>
+   <details className="organization-ecomap-settings-panel"><summary>Advanced settings</summary>
+   <div className="organization-ecomap-advanced">
+   {depthControls&&<fieldset><legend>Connections to include</legend><div className="organization-ecomap-settings">{depthControls}</div><p>Parents follow incoming arrows; children follow outgoing arrows.</p></fieldset>}
+   <fieldset><legend>Appearance</legend><div className="organization-ecomap-settings">
+   <label>Arrange connections<select aria-label="Map layout" value={layout} onChange={event=>setLayout(event.target.value as OrganizationMapLayoutStyle)}><option value="radial">Around selection</option><option value="hubs">Branch groups</option></select></label>
+   {layout==='hubs'&&<label>Group spacing<select aria-label="Hub spacing" value={hubSpacing} onChange={event=>setHubSpacing(Number(event.target.value))}><option value={.8}>Compact</option><option value={1}>Balanced</option><option value={1.5}>Spread out</option></select></label>}
+   <label>Color by<select aria-label="Color by" value={colorScheme} onChange={event=>setColorScheme(event.target.value as OrganizationMapColorScheme)}><option value="category">Organization category</option><option value="volume">Dollar volume</option></select></label>
+   </div></fieldset>
+   <fieldset><legend>Movement</legend><label>Navigation speed<select aria-label="Navigation speed" value={speed} onChange={event=>setSpeed(Number(event.target.value))}><option value={.25}>Slow</option><option value={1}>Normal</option><option value={3}>Fast</option></select></label></fieldset>
+   </div>
+   <div className="organization-ecomap-reset-row"><button type="button" className="organization-ecomap-reset" onClick={resetMap}>Reset map</button><span>Restore the default view, appearance, fiscal year and connection levels.</span></div>
+   </details>
   </div>
   {usedFallback&&<p className="organization-ecomap-fallback" role="status">3D graphics are unavailable. Showing the 2D map.</p>}
   {resetNotice&&<p className="organization-ecomap-reset-status" role="status">{resetNotice}</p>}
